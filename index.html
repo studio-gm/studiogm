@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>studio gm. | Presupuestador de Obra Pro — UOCRA Agosto 2026</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        royal: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        emerald: {
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .tab-active {
+            color: #2563eb;
+            border-bottom: 3px solid #2563eb;
+            font-weight: 600;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .plans-hero {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .plans-hero::after {
+            content: '';
+            position: absolute;
+            bottom: -40px;
+            left: 0;
+            width: 100%;
+            height: 90px;
+            background: #f8fafc;
+            transform: skewY(-2deg);
+        }
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+            body {
+                background: white !important;
+                color: #0f172a !important;
+                font-size: 11px !important;
+                padding: 15mm 14mm !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-shadow-none {
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .watermark-demo {
+                position: fixed;
+                top: 45%;
+                left: 50%;
+                transform: translate(-50%, -50%) rotate(-35deg);
+                font-size: 64px;
+                font-weight: 800;
+                color: rgba(37, 99, 235, 0.08);
+                letter-spacing: 6px;
+                white-space: nowrap;
+                pointer-events: none;
+                z-index: 9999;
+            }
+            table {
+                page-break-inside: auto;
+            }
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+            .overflow-x-auto {
+                overflow: visible !important;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden no-print">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium border border-slate-700">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+            <span id="toast-message">Acción realizada con éxito</span>
+        </div>
+    </div>
+
+    <!-- Navegación Superior -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 no-print shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap justify-between items-center py-3 gap-4">
+                <!-- Logo y Marca Editable -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('presupuestador')">
+                    <div class="w-10 h-10 rounded-xl bg-royal-600 flex items-center justify-center text-white font-display font-bold text-lg shadow-md">
+                        gm.
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="nav-studio-name" class="font-display font-bold text-slate-900 text-base sm:text-lg tracking-tight">studio gm.</span>
+                            <span id="license-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                                Modo Demo
+                            </span>
+                        </div>
+                        <p id="nav-studio-sub" class="text-xs text-slate-500 hidden sm:block">arquitectura + integral • M.P. 1204 CAS - M.M. 2450</p>
+                    </div>
+                </div>
+
+                <!-- Pestañas de Navegación -->
+                <nav class="flex items-center gap-1 sm:gap-5 order-3 md:order-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0 border-t md:border-t-0 pt-2 md:pt-0 border-slate-100">
+                    <button onclick="switchTab('presupuestador')" id="tab-btn-presupuestador" class="tab-active py-2 px-2 text-xs sm:text-sm whitespace-nowrap transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-calculator text-xs"></i> Mano de Obra (83 ítems)
+                    </button>
+                    <button onclick="switchTab('vivienda')" id="tab-btn-vivienda" class="text-slate-600 hover:text-royal-600 py-2 px-2 text-xs sm:text-sm whitespace-nowrap transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-house-chimney text-xs"></i> Vivienda 22 Rubros (Mat + MO)
+                    </button>
+                    <button onclick="switchTab('calculadoras')" id="tab-btn-calculadoras" class="text-slate-600 hover:text-royal-600 py-2 px-2 text-xs sm:text-sm whitespace-nowrap transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-screwdriver-wrench text-xs"></i> Calculadoras Técnicas
+                    </button>
+                    <button onclick="switchTab('planes')" id="tab-btn-planes" class="text-slate-600 hover:text-royal-600 py-2 px-2 text-xs sm:text-sm whitespace-nowrap transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-crown text-xs"></i> Planes Pro
+                    </button>
+                </nav>
+
+                <!-- Botones de Acción Derecha -->
+                <div class="flex items-center gap-2 order-2 md:order-3">
+                    <button onclick="openLicenseModal()" id="btn-have-key" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-royal-600 px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-key text-amber-500"></i>
+                        <span class="hidden sm:inline">Ya tengo mi clave Pro</span>
+                        <span class="sm:hidden">Clave Pro</span>
+                    </button>
+                    <button onclick="switchTab('planes')" id="btn-upgrade-pro" class="bg-royal-600 hover:bg-royal-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-sm hover:shadow transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-bolt text-amber-300"></i>
+                        <span>Desbloquear Pro</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow">
+
+        <!-- ============================================== -->
+        <!-- PESTAÑA 1: PRESUPUESTADOR                      -->
+        <!-- ============================================== -->
+        <section id="tab-presupuestador" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 fade-in">
+            
+            <!-- Marca de agua solo visible en impresión si es DEMO -->
+            <div id="print-watermark" class="print-only watermark-demo">
+                MODO DEMO - VERSIÓN GRATUITA
+            </div>
+
+            <!-- Cabecera Exclusiva para Impresión PDF A4 -->
+            <div class="print-only mb-6 border-b-2 border-royal-600 pb-4">
+                <div class="flex justify-between items-start gap-4">
+                    <div>
+                        <h1 id="print-studio-title" class="font-display font-bold text-2xl text-slate-900">studio gm. — arquitectura + integral</h1>
+                        <p id="print-studio-sub" class="text-xs text-slate-600 mt-1">M.P. 1204 CAS - M.M. 2450 • Tel: (387) 000-0000 • Salta, Argentina</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <p class="font-display font-bold text-royal-600 text-base uppercase tracking-wider">Presupuesto de Mano de Obra</p>
+                        <p id="print-date" class="text-xs text-slate-500 mt-1"></p>
+                        <p id="print-region" class="text-[11px] font-semibold text-slate-700 mt-0.5"></p>
+                    </div>
+                </div>
+                <div class="mt-4 grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+                    <div>
+                        <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">Cliente / Propietario</span>
+                        <span id="print-client" class="font-semibold text-slate-900">A definir</span>
+                    </div>
+                    <div>
+                        <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">Tipo de Obra</span>
+                        <span id="print-project" class="font-semibold text-slate-900">Vivienda / Refacción General</span>
+                    </div>
+                    <div>
+                        <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">Domicilio de la Obra</span>
+                        <span id="print-address" class="font-semibold text-slate-900">A definir</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra Superior de Datos de Obra & Acciones -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-6 shadow-sm no-print">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Estudio / Profesional</label>
+                            <input type="text" id="input-studio" value="studio gm. — arquitectura + integral" oninput="syncPrintHeader()" class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-royal-500 bg-slate-50 focus:bg-white transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Cliente / Propietario</label>
+                            <input type="text" id="input-client" placeholder="Nombre y Apellido" oninput="syncPrintHeader()" class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-royal-500 bg-slate-50 focus:bg-white transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipo de Obra</label>
+                            <input type="text" id="input-project" placeholder="Ej. Refacción General" oninput="syncPrintHeader()" class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-royal-500 bg-slate-50 focus:bg-white transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Domicilio</label>
+                            <input type="text" id="input-address" placeholder="Ej. Av. Belgrano 450, Salta" oninput="syncPrintHeader()" class="w-full text-sm border border-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-royal-500 bg-slate-50 focus:bg-white transition-colors">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-2 lg:pt-5">
+                        <button onclick="openStudioModal()" class="text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2.5 rounded-xl transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-sliders"></i> Membrete PDF
+                        </button>
+                        <button onclick="exportPDF()" class="text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-file-pdf"></i> Exportar PDF A4
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex flex-wrap items-center gap-2 text-slate-600">
+                        <span class="inline-flex items-center gap-1.5 bg-royal-50 text-royal-700 font-semibold px-2.5 py-1 rounded-lg border border-royal-100">
+                            <i class="fa-solid fa-book-open"></i>
+                            Referencia orientativa de mano de obra — Base jornales UOCRA (Agosto 2026 / CCT 76/75)
+                        </span>
+                        <button onclick="openUocraModal()" class="inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold px-2.5 py-1 rounded-lg border border-emerald-200 transition-colors">
+                            <i class="fa-solid fa-table-list"></i>
+                            Tabla Jornales UOCRA Vigentes (Dic 2026)
+                        </button>
+                        <span id="demo-notice-text" class="text-amber-700 font-medium">
+                            <i class="fa-solid fa-circle-info mr-1"></i> Modo Demo: <strong>Mampostería de Elevación</strong> y <strong>Revoques</strong> gratis. Clave de prueba: <strong class="underline cursor-pointer" onclick="openLicenseModal()">PRO2026</strong>
+                        </span>
+                    </div>
+                    <button onclick="clearBudget()" class="text-rose-600 hover:text-rose-700 font-medium flex items-center gap-1">
+                        <i class="fa-regular fa-trash-can"></i> Limpiar presupuesto
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Principal: Catálogo 83 Ítems (Izq) + Presupuesto & Recargos (Der) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Panel Izquierdo: Selector de 17 Sub-rubros -->
+                <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden no-print">
+                    <div class="p-4 bg-slate-50 border-b border-slate-200">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <div>
+                                <h2 class="font-display font-bold text-slate-900 text-sm">Rubros de Albañilería</h2>
+                                <p class="text-[11px] text-slate-500">17 sub-rubros • 83 ítems oficiales</p>
+                            </div>
+                            <span class="text-[10px] font-bold bg-white border border-slate-200 px-2 py-1 rounded-lg text-slate-600">AGO 2026</span>
+                        </div>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="catalog-search" oninput="renderCatalog()" placeholder="Buscar ítem (ej. ladrillo, durlock, losa)..." class="w-full text-xs border border-slate-200 rounded-lg pl-8 pr-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-royal-500">
+                        </div>
+                    </div>
+                    <div id="rubros-accordion" class="divide-y divide-slate-100 max-h-[68vh] overflow-y-auto">
+                        <!-- Renderizado dinámicamente -->
+                    </div>
+                </aside>
+
+                <!-- Panel Derecho: Región, Recargos, Totales y Tabla -->
+                <div class="lg:col-span-8 space-y-5">
+                    
+                    <!-- Panel de Multiplicador Regional y Recargos (No Print) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm no-print">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-display font-bold text-slate-900 text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-percent text-royal-600"></i> Región y Recargos de Obra
+                            </h3>
+                            <span class="text-[11px] text-slate-500">Ajustá costos indirectos sobre la mano de obra</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <div class="lg:col-span-2">
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1">
+                                    Zona / Región
+                                    <span id="region-pro-tag" class="text-[9px] bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded-full">PRO</span>
+                                </label>
+                                <select id="region-select" onchange="onRegionChange(this.value)" class="w-full text-xs font-semibold border border-slate-200 rounded-lg px-2.5 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-royal-500">
+                                    <option value="1.00">Salta / NOA (1.00x)</option>
+                                    <option value="1.15">Buenos Aires / AMBA (1.15x)</option>
+                                    <option value="1.05">Córdoba / Centro (1.05x)</option>
+                                    <option value="1.35">Patagonia (1.35x)</option>
+                                    <option value="custom">Personalizado...</option>
+                                </select>
+                            </div>
+                            <div id="custom-mult-wrap" class="hidden">
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Índice (x)</label>
+                                <input type="number" id="custom-mult-val" value="1.00" step="0.01" min="0.5" max="5" oninput="applyCustomMult()" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-2 bg-white text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Gastos Grls. (%)</label>
+                                <input type="number" id="input-gg" value="0" min="0" max="100" step="0.5" oninput="renderBudget()" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal-500 text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Beneficio (%)</label>
+                                <input type="number" id="input-ben" value="0" min="0" max="100" step="0.5" oninput="renderBudget()" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal-500 text-center">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">IVA (%)</label>
+                                <input type="number" id="input-iva" value="0" min="0" max="50" step="0.5" oninput="renderBudget()" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal-500 text-center">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tarjetas de Totales -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm print-shadow-none">
+                            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-helmet-safety text-royal-500"></i> Subtotal Mano de Obra
+                            </p>
+                            <p id="card-subtotal-mo" class="font-display font-bold text-xl text-slate-900 mt-1">$ 0,00</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm print-shadow-none">
+                            <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-invoice-dollar text-emerald-500"></i> Recargos (GG + Ben + IVA)
+                            </p>
+                            <p id="card-recargos" class="font-display font-bold text-xl text-slate-900 mt-1">$ 0,00</p>
+                        </div>
+                        <div class="bg-royal-600 rounded-2xl p-4 shadow-md text-white print-shadow-none print:bg-slate-100 print:text-slate-900 print:border print:border-slate-300">
+                            <p class="text-[11px] font-semibold text-royal-100 print:text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-coins"></i> Total Final (ARS)
+                            </p>
+                            <p id="card-total-final" class="font-display font-bold text-2xl mt-1">$ 0,00</p>
+                        </div>
+                    </div>
+
+                    <!-- Tabla de Ítems Presupuestados -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-shadow-none">
+                        <div class="overflow-x-auto">
+                    <div class="${isOpen ? '' : 'hidden'} border-t border-slate-200 overflow-x-auto print:overflow-visible bg-white">
+                        <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                        <th class="py-3 px-4"># / Sub-rubro y Descripción</th>
+                                        <th class="py-3 px-2 text-center w-20">Cant.</th>
+                                        <th class="py-3 px-2 text-center w-12">Un.</th>
+                                        <th class="py-3 px-2 text-right w-32">Precio Unit.</th>
+                                        <th class="py-3 px-4 text-right w-32">Subtotal</th>
+                                        <th class="py-3 px-2 text-center w-16 no-print">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="budget-tbody" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Renderizado dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Resumen de Recargos al pie de la tabla (Visible en pantalla y PDF) -->
+                        <div id="table-summary-footer" class="bg-slate-50/80 border-t border-slate-200 p-4 text-xs sm:text-sm">
+                            <div class="max-w-xs ml-auto space-y-1.5">
+                                <div class="flex justify-between text-slate-600">
+                                    <span>Subtotal Mano de Obra:</span>
+                                    <span id="sum-sub-mo" class="font-semibold text-slate-900">$ 0,00</span>
+                                </div>
+                                <div class="flex justify-between text-slate-600">
+                                    <span>Gastos Generales (<span id="lbl-gg">0</span>%):</span>
+                                    <span id="sum-gg">$ 0,00</span>
+                                </div>
+                                <div class="flex justify-between text-slate-600">
+                                    <span>Beneficio (<span id="lbl-ben">0</span>%):</span>
+                                    <span id="sum-ben">$ 0,00</span>
+                                </div>
+                                <div class="flex justify-between text-slate-600">
+                                    <span>IVA (<span id="lbl-iva">0</span>%):</span>
+                                    <span id="sum-iva">$ 0,00</span>
+                                </div>
+                                <div class="flex justify-between text-base font-display font-bold text-royal-700 pt-2 border-t border-slate-300">
+                                    <span>TOTAL FINAL:</span>
+                                    <span id="sum-total">$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Estado vacío -->
+                        <div id="empty-state" class="hidden py-14 px-6 text-center no-print">
+                            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl">
+                                <i class="fa-solid fa-clipboard-list"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-slate-800 text-base">Tu presupuesto está vacío</h3>
+                            <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Elegí ítems desde el catálogo de <strong>Rubros de Albañilería</strong> a la izquierda o cargá una plantilla desde <strong>Modelos Llave en Mano</strong>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- PESTAÑA 2: VIVIENDA 22 RUBROS (MAT + MO)       -->
+        <!-- ============================================== -->
+        <section id="tab-vivienda" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 fade-in">
+            <!-- Cabecera exclusiva para impresión PDF A4 de Vivienda 22 Rubros -->
+            <div class="print-only mb-5 border-b-2 border-royal-600 pb-4">
+                <div class="flex justify-between items-start gap-4">
+                    <div>
+                        <h1 id="viv-print-studio" class="font-display font-bold text-2xl text-slate-900">studio gm. — arquitectura + integral</h1>
+                        <p id="viv-print-sub" class="text-xs text-slate-600 mt-1">M.P. 1204 CAS - M.M. 2450 • Salta, Argentina</p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <p class="font-display font-bold text-royal-600 text-base uppercase tracking-wider">Presupuesto de Obra</p>
+                        <p id="viv-print-date" class="text-xs text-slate-500 mt-1"></p>
+                        <p id="viv-print-sup" class="text-xs font-bold text-slate-800 mt-0.5"></p>
+                    </div>
+                </div>
+                <div class="mt-4 grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+                    <div>
+                        <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">Cliente / Propietario</span>
+                        <span id="viv-print-client" class="font-semibold text-slate-900">A definir</span>
+                    </div>
+                    <div>
+                        <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">Tipo de Obra</span>
+                        <span id="viv-print-project" class="font-semibold text-slate-900">Vivienda / Refacción General</span>
+                    </div>
+                    <div>
+                        <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400">Domicilio de la Obra</span>
+                        <span id="viv-print-address" class="font-semibold text-slate-900">A definir</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controles Superiores -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-6 shadow-sm no-print">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full border border-emerald-200">CAS Modelo 3 • Nov 2026</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider bg-royal-50 text-royal-700 px-2.5 py-0.5 rounded-full border border-royal-200">Tradicional Húmeda</span>
+                        </div>
+                        <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-900 mt-1">Presupuesto de Vivienda — 22 Rubros (Materiales + Mano de Obra)</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Escalado proporcional automático por m² en tiempo real para cualquier proyecto.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="exportViviendaPDF()" class="text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-file-pdf"></i> Exportar PDF A4
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Selector de Superficie -->
+                <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
+                    <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">Superficie de obra (m²):</label>
+                    <input type="number" id="viv-surface" value="100" min="10" max="2000" step="0.5" oninput="onVivSurfaceInput(this.value)" class="w-28 text-center font-display font-bold text-sm border border-royal-300 bg-royal-50/40 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-royal-500">
+                    <div id="viv-surface-pills" class="flex flex-wrap gap-1.5">
+                        <button type="button" data-surf="60" onclick="setVivSurface(60)" class="viv-surf-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-royal-600 hover:text-white text-slate-700 transition-colors">60 m²</button>
+                        <button type="button" data-surf="80" onclick="setVivSurface(80)" class="viv-surf-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-royal-600 hover:text-white text-slate-700 transition-colors">80 m²</button>
+                        <button type="button" data-surf="100" onclick="setVivSurface(100)" class="viv-surf-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-royal-600 text-white transition-colors">100 m²</button>
+                        <button type="button" data-surf="120" onclick="setVivSurface(120)" class="viv-surf-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-royal-600 hover:text-white text-slate-700 transition-colors">120 m²</button>
+                        <button type="button" data-surf="150" onclick="setVivSurface(150)" class="viv-surf-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-royal-600 hover:text-white text-slate-700 transition-colors">150 m²</button>
+                        <button type="button" data-surf="200" onclick="setVivSurface(200)" class="viv-surf-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-royal-600 hover:text-white text-slate-700 transition-colors">200 m²</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra Visual de Incidencia: Materiales vs Mano de Obra -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-6 shadow-sm print-shadow-none">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                    <h3 class="font-display font-bold text-sm text-slate-900">Incidencia Real: Materiales vs. Mano de Obra</h3>
+                    <span class="text-xs text-slate-500">Total Obra x m²: <strong id="viv-inc-total-m2" class="text-royal-700">$ 0,00 / m²</strong></span>
+                </div>
+                <div class="w-full h-5 rounded-full overflow-hidden flex bg-slate-100 shadow-inner">
+                    <div id="viv-bar-mat" class="bg-royal-600 h-full flex items-center justify-center text-[10px] font-bold text-white transition-all whitespace-nowrap overflow-hidden" style="width: 66.81%">66,81% Mat</div>
+                    <div id="viv-bar-mo" class="bg-emerald-500 h-full flex items-center justify-center text-[10px] font-bold text-white transition-all whitespace-nowrap overflow-hidden" style="width: 33.19%">33,19% MO</div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 text-xs">
+                    <div class="flex items-center justify-between bg-royal-50/60 border border-royal-100 rounded-xl px-3.5 py-2.5">
+                        <span class="font-semibold text-royal-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-royal-600 inline-block"></span>Materiales (<span id="viv-pct-mat-lbl">66,81</span>%)</span>
+                        <span id="viv-mat-m2" class="font-bold text-royal-700">$ 0,00 / m²</span>
+                    </div>
+                    <div class="flex items-center justify-between bg-emerald-50/60 border border-emerald-100 rounded-xl px-3.5 py-2.5">
+                        <span class="font-semibold text-emerald-900 flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Mano de Obra (<span id="viv-pct-mo-lbl">33,19</span>%)</span>
+                        <span id="viv-mo-m2" class="font-bold text-emerald-700">$ 0,00 / m²</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Controles del Acordeón -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                <div class="relative flex-1 max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="viv-search" oninput="renderVivienda()" placeholder="Buscar rubro o sub-ítem (ej. hormigon, porcelanato, caldera)..." class="w-full text-xs border border-slate-200 rounded-lg pl-8 pr-3 py-2 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal-500">
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="expandAllViv()" class="text-xs font-semibold bg-royal-50 hover:bg-royal-100 text-royal-700 px-3 py-2 rounded-lg border border-royal-100 transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-chevron-down text-[10px]"></i> Expandir todos
+                    </button>
+                    <button onclick="collapseAllViv()" class="text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg border border-slate-200 transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-chevron-up text-[10px]"></i> Contraer todos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Acordeón + Panel de Totales y Recargos -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Acordeón de 22 Rubros y 79 Sub-ítems -->
+                <div class="lg:col-span-8 space-y-2.5" id="viv-accordion">
+                    <!-- Renderizado dinámicamente -->
+                </div>
+
+                <!-- Panel Derecho: Costo Directo, GG, Beneficios, IVA, Honorarios -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm print-shadow-none print:break-inside-avoid">
+                        <h3 class="font-display font-bold text-sm text-slate-900 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-royal-600"></i> Estructura de Costos
+                        </h3>
+                        <div class="grid grid-cols-2 gap-3 mb-4 no-print">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Gastos Grls. (%)</label>
+                                <input type="number" id="viv-gg" value="10" min="0" max="50" step="0.5" oninput="renderVivienda()" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-2 text-center bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Beneficios (%)</label>
+                                <input type="number" id="viv-ben" value="10" min="0" max="50" step="0.5" oninput="renderVivienda()" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-2 text-center bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">IVA (%)</label>
+                                <input type="number" id="viv-iva" value="10.5" min="0" max="30" step="0.5" oninput="renderVivienda()" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-2 text-center bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Proy. y Dir. Téc. (%)</label>
+                                <input type="number" id="viv-hon" value="6.5773" min="0" max="25" step="0.01" oninput="renderVivienda()" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-2 text-center bg-slate-50">
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 text-xs sm:text-sm border-t border-slate-100 pt-3">
+                            <div class="flex justify-between text-slate-600">
+                                <span>Subtotal 1 (Costo Directo):</span>
+                                <span id="viv-sub1" class="font-semibold text-slate-900">$ 0,00</span>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>Gastos Generales (<span id="viv-lbl-gg">10</span>%):</span>
+                                <span id="viv-val-gg">$ 0,00</span>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>Beneficios (<span id="viv-lbl-ben">10</span>%):</span>
+                                <span id="viv-val-ben">$ 0,00</span>
+                            </div>
+                            <div class="flex justify-between font-semibold text-slate-800 border-t border-slate-100 pt-1.5">
+                                <span>Subtotal 2:</span>
+                                <span id="viv-sub2">$ 0,00</span>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>IVA (<span id="viv-lbl-iva">10.5</span>%):</span>
+                                <span id="viv-val-iva">$ 0,00</span>
+                            </div>
+                            <div class="flex justify-between font-semibold text-slate-800 border-t border-slate-100 pt-1.5">
+                                <span>Subtotal 3:</span>
+                                <span id="viv-sub3">$ 0,00</span>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>Proy. y Dir. Téc. (<span id="viv-lbl-hon">6.58</span>%):</span>
+                                <span id="viv-val-hon">$ 0,00</span>
+                            </div>
+                            <div class="flex justify-between items-center text-sm sm:text-base font-display font-extrabold text-royal-700 pt-2.5 mt-2 border-t-2 border-slate-300 print-only">
+                                <span>TOTAL GENERAL (ARS):</span>
+                                <span id="viv-total-print">$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-royal-600 rounded-2xl p-5 shadow-md text-white no-print">
+                        <p class="text-[11px] font-semibold text-royal-100 uppercase tracking-wider">TOTAL GENERAL (ARS)</p>
+                        <p id="viv-total" class="font-display font-extrabold text-2xl sm:text-3xl mt-1">$ 0,00</p>
+                        <div class="mt-3 pt-3 border-t border-royal-500/50 flex justify-between items-center text-xs">
+                            <span class="text-royal-100">PRECIO x m²:</span>
+                            <span id="viv-precio-m2" class="font-display font-bold text-base text-white">$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- PESTAÑA 3: CALCULADORAS TÉCNICAS               -->
+        <!-- ============================================== -->
+        <section id="tab-calculadoras" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-in no-print">
+            <div class="mb-8">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">Herramientas de Estudio</span>
+                <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 mt-2">Calculadoras Técnicas</h2>
+                <p class="text-slate-600 text-sm mt-1">Costo laboral real por hora UOCRA (Noviembre 2026) y precio promedio del hierro por kilogramo.</p>
+            </div>
+
+            <div class="space-y-8">
+                <!-- A) Calculadora de Costo Laboral Real por Hora UOCRA (Nov 2026) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-helmet-safety text-royal-600"></i> A) Costo Laboral Real por Hora UOCRA (Noviembre 2026)
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Editá el valor básico por hora o los porcentajes de cargas sociales para recalcular el costo real de empresa.</p>
+                        </div>
+                        <span class="text-[11px] font-bold bg-white border border-slate-200 px-3 py-1 rounded-lg text-slate-600">CCT 76/75 • Zona A</span>
+                    </div>
+
+                    <div class="p-5">
+                        <!-- Parámetros editables -->
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Presentismo (%)</label>
+                                <input type="number" id="uocra-p-pres" value="20" step="0.1" oninput="calcUocraLabor()" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-2 text-center bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Cont. Patronales (%)</label>
+                                <input type="number" id="uocra-p-cont" value="32" step="0.1" oninput="calcUocraLabor()" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-2 text-center bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">ART (%)</label>
+                                <input type="number" id="uocra-p-art" value="11.95" step="0.01" oninput="calcUocraLabor()" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-2 text-center bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Vestimenta (%)</label>
+                                <input type="number" id="uocra-p-vest" value="13.61" step="0.01" oninput="calcUocraLabor()" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-2 text-center bg-slate-50">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">SAC y VAC (%)</label>
+                                <input type="number" id="uocra-p-sac" value="12.67" step="0.01" oninput="calcUocraLabor()" class="w-full text-xs font-bold border border-slate-200 rounded-lg px-2.5 py-2 text-center bg-slate-50">
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                            <table class="w-full text-xs sm:text-sm text-left">
+                                <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                                    <tr>
+                                        <th class="py-3 px-4">Categoría</th>
+                                        <th class="py-3 px-3 text-right">Básico / h</th>
+                                        <th class="py-3 px-3 text-right">+ Presentismo</th>
+                                        <th class="py-3 px-3 text-right">Subtotal</th>
+                                        <th class="py-3 px-3 text-right">Cargas + ART + Vest + SAC</th>
+                                        <th class="py-3 px-4 text-right text-royal-700 font-bold">Costo Real / h</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="uocra-labor-tbody" class="divide-y divide-slate-100">
+                                    <!-- Renderizado dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- B) Calculadora de Hierro Promedio -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-bars text-emerald-600"></i> B) Calculadora de Hierro Promedio (Barra 12 m)
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Actualizá el precio por barra de tu corralón local para obtener el precio/ml, precio/kg y promedio general.</p>
+                        </div>
+                        <div class="bg-emerald-600 text-white px-4 py-2 rounded-xl text-right shadow-sm">
+                            <span class="block text-[10px] uppercase tracking-wider font-semibold text-emerald-100">Precio Promedio x Kg</span>
+                            <span id="hierro-promedio-kg" class="font-display font-extrabold text-lg">$ 1.747,39</span>
+                        </div>
+                    </div>
+                    <div class="p-5 overflow-x-auto">
+                        <table class="w-full text-xs sm:text-sm text-left border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3 px-4">Diámetro</th>
+                                    <th class="py-3 px-3 text-center">Peso (kg/ml)</th>
+                                    <th class="py-3 px-3 text-right">Precio Barra (12 m)</th>
+                                    <th class="py-3 px-3 text-right">Precio / ML</th>
+                                    <th class="py-3 px-4 text-right text-emerald-700 font-bold">Precio / Kg</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hierro-tbody" class="divide-y divide-slate-100">
+                                <!-- Renderizado dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- PESTAÑA 4: PLANES PRO                          -->
+        <!-- ============================================== -->
+        <section id="tab-planes" class="hidden fade-in no-print pb-16">
+            <div class="plans-hero text-white pt-12 pb-28 px-4 sm:px-6 text-center">
+                <div class="max-w-4xl mx-auto relative z-10">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/15 backdrop-blur px-3.5 py-1 rounded-full mb-4 border border-white/20">
+                        <i class="fa-solid fa-bolt text-amber-300"></i> Pago Único • Tuyo para siempre
+                    </span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-tight">
+                        Presupuestador de Mano de Obra con Base UOCRA — Sin suscripciones obligatorias
+                    </h2>
+                    <p class="text-royal-100 text-sm sm:text-base mt-4 font-medium max-w-2xl mx-auto">
+                        Base técnica sólida (CCT 76/75) con 83 ítems en 17 sub-rubros, sin depender de precios de corralones de Buenos Aires. Ajustá tu multiplicador regional, gastos generales, beneficio e IVA en segundos.
+                    </p>
+                    <div class="text-royal-100 text-xs sm:text-sm mt-5 font-medium flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+                        <span><i class="fa-solid fa-check text-emerald-300 mr-1.5"></i>Pago único sin mensualidades</span>
+                        <span><i class="fa-solid fa-check text-emerald-300 mr-1.5"></i>Exportación PDF A4 marca blanca</span>
+                        <span><i class="fa-solid fa-check text-emerald-300 mr-1.5"></i>Ideal para todo el país</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 -mt-20 relative z-20">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+                    
+                    <!-- Pack Inicial -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-lg p-7 flex flex-col">
+                        <div class="mb-5">
+                            <span class="text-xs font-semibold text-slate-500 flex items-center gap-1.5 mb-3">
+                                <i class="fa-solid fa-bolt text-amber-500"></i> Entrada • Para empezar rápido
+                            </span>
+                            <h3 class="font-display font-extrabold text-royal-600 text-xl uppercase tracking-wide">Pack Inicial</h3>
+                            <p class="text-xs text-slate-500 mt-1">Pago único • Tuyo para siempre</p>
+                            <div class="mt-4">
+                                <span class="font-display font-extrabold text-4xl text-slate-900">$29.000</span>
+                                <span class="text-xs text-slate-500 font-medium block mt-1">ARS • Final (Sin abonos)</span>
+                            </div>
+                        </div>
+                        <ul class="text-sm text-slate-600 space-y-3 mb-8 flex-grow border-t border-slate-100 pt-5">
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-royal-500 mt-0.5"></i><span><strong>Presupuestador Rápido de Mano de Obra</strong> (83 ítems en 17 sub-rubros)</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-royal-500 mt-0.5"></i><span>Cálculo automático GG, Beneficio e IVA</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-royal-500 mt-0.5"></i><span>Exportación PDF A4 sin marca de agua</span></li>
+                        </ul>
+                        <button onclick="openCheckout('Pack Inicial', '$29.000')" class="w-full py-3.5 rounded-xl bg-royal-600 hover:bg-royal-700 text-white font-display font-bold text-sm transition-all shadow">
+                            Obtener Pack Inicial <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Pack Profesional -->
+                    <div class="bg-white rounded-2xl border-2 border-emerald-500 shadow-2xl p-7 flex flex-col relative md:-mt-4 md:mb-4">
+                        <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider px-4 py-1 rounded-full shadow">
+                            El más elegido
+                        </div>
+                        <div class="mb-5 pt-2">
+                            <span class="text-xs font-semibold text-emerald-600 flex items-center gap-1.5 mb-3">
+                                <i class="fa-solid fa-star"></i> Recomendado para profesionales
+                            </span>
+                            <h3 class="font-display font-extrabold text-royal-600 text-xl uppercase tracking-wide">Pack Profesional</h3>
+                            <p class="text-xs text-slate-500 mt-1">Pago único • Sin mensualidades</p>
+                            <div class="mt-4">
+                                <span class="font-display font-extrabold text-4xl text-slate-900">$55.000</span>
+                                <span class="text-xs text-slate-500 font-medium block mt-1">ARS • Final (Tuya para siempre)</span>
+                            </div>
+                        </div>
+                        <ul class="text-sm text-slate-700 space-y-3 mb-8 flex-grow border-t border-slate-100 pt-5 font-medium">
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Todo lo del Pack Inicial (83 ítems)</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span><strong>Marca blanca PDF A4</strong> (tu estudio y matrículas)</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span><strong>Calculadoras Técnicas</strong> (Costo Laboral UOCRA y Hierro Promedio)</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i><span>Multiplicador de precios regionales (NOA, AMBA, etc.)</span></li>
+                        </ul>
+                        <button onclick="openCheckout('Pack Profesional', '$55.000')" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-sm transition-all shadow-md">
+                            Desbloquear Pack Pro <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Estudio -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-lg p-7 flex flex-col relative">
+                        <div class="absolute -top-3.5 right-6 bg-emerald-100 text-emerald-800 text-[11px] font-bold px-3 py-1 rounded-full border border-emerald-200">
+                            Estudio
+                        </div>
+                        <div class="mb-5">
+                            <span class="text-xs font-semibold text-slate-500 flex items-center gap-1.5 mb-3">
+                                <i class="fa-solid fa-building text-royal-600"></i> Ideal estudios y empresas
+                            </span>
+                            <h3 class="font-display font-extrabold text-royal-600 text-xl uppercase tracking-wide">Estudio</h3>
+                            <p class="text-xs text-slate-500 mt-1">Pago único • Todo desbloqueado</p>
+                            <div class="mt-4">
+                                <span class="font-display font-extrabold text-4xl text-slate-900">$89.000</span>
+                                <span class="text-xs text-slate-500 font-medium block mt-1">ARS • Final (Todo incluido)</span>
+                            </div>
+                        </div>
+                        <ul class="text-sm text-slate-600 space-y-3 mb-8 flex-grow border-t border-slate-100 pt-5">
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-royal-500 mt-0.5"></i><span>Todo lo del Pack Profesional</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-royal-500 mt-0.5"></i><span><strong>Módulo Vivienda 22 Rubros (Mat + MO)</strong> con escalado proporcional automático por m²</span></li>
+                            <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-royal-500 mt-0.5"></i><span>Incidencia <strong>% Mat/MO</strong> + Honorarios de Proyecto y Dirección Técnica</span></li>
+                        </ul>
+                        <button onclick="openCheckout('Estudio', '$89.000')" class="w-full py-3.5 rounded-xl bg-royal-600 hover:bg-royal-700 text-white font-display font-bold text-sm transition-all shadow">
+                            Obtener Plan Estudio <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sección de Preguntas Frecuentes / Objeción de Materiales -->
+                <div class="mt-14 max-w-4xl mx-auto">
+                    <div class="text-center mb-8">
+                        <span class="text-xs font-bold uppercase tracking-wider text-royal-600 bg-royal-50 px-3 py-1 rounded-full border border-royal-100">Preguntas Frecuentes</span>
+                        <h3 class="font-display font-bold text-2xl text-slate-900 mt-2">¿Dudas antes de empezar?</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <h4 class="font-display font-bold text-slate-900 text-sm mb-2 flex items-start gap-2">
+                                <i class="fa-solid fa-circle-question text-royal-600 mt-0.5"></i>
+                                ¿Por qué no incluye precios fijos de materiales?
+                            </h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                La app resuelve el <strong>100% de la mano de obra con base técnica UOCRA (CCT 76/75)</strong>, que es una referencia sólida en todo el país. Como los materiales varían todas las semanas según tu ciudad y flete, te dejamos cada valor <strong>editable al instante</strong> para que cargues los precios reales de tu corralón local sin desfasajes de Buenos Aires.
+                            </p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <h4 class="font-display font-bold text-slate-900 text-sm mb-2 flex items-start gap-2">
+                                <i class="fa-solid fa-circle-question text-emerald-600 mt-0.5"></i>
+                                ¿Es realmente un Pago Único sin suscripción?
+                            </h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                <strong>Sí.</strong> A diferencia de las plataformas SaaS que te cobran abonos trimestrales o anuales para poder abrir tus propios presupuestos, acá pagás una sola vez y la herramienta es <strong>tuya para siempre</strong>, lista para usar en PC o celular.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <button onclick="openLicenseModal()" class="text-sm font-semibold text-royal-700 hover:text-royal-800 underline">
+                        ¿Ya compraste tu licencia? Ingresá tu clave (Prueba: PRO2026)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer simple -->
+    <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500 no-print mt-auto">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>© 2026 <strong>studio gm. — arquitectura + integral</strong> (M.P. 1204 CAS - M.M. 2450)</p>
+            <p>Referencia orientativa de mano de obra — Base jornales UOCRA (Agosto 2026 / CCT 76/75) • Valores en ARS</p>
+        </div>
+    </footer>
+
+    <!-- Modal 1: Activación de Clave Pro -->
+    <div id="modal-license" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-key text-amber-500"></i> Activar Licencia
+                </h3>
+                <button onclick="closeModal('modal-license')" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-sm text-slate-600 mb-4">
+                Ingresá tu clave de licencia para desbloquear las funciones correspondientes a tu plan (Inicial, Profesional o Estudio).
+            </p>
+            <div class="bg-royal-50 border border-royal-100 rounded-xl p-3 mb-4 text-xs text-royal-800 space-y-1">
+                <div><i class="fa-solid fa-flask mr-1"></i> <strong>Claves de prueba por plan:</strong></div>
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                    <code class="font-bold bg-white px-2 py-0.5 rounded border border-royal-200 select-all">INICIAL2026</code>
+                    <code class="font-bold bg-white px-2 py-0.5 rounded border border-royal-200 select-all">PRO2026</code>
+                    <code class="font-bold bg-white px-2 py-0.5 rounded border border-royal-200 select-all">ESTUDIO2026</code>
+                </div>
+            </div>
+            <input type="text" id="license-input" placeholder="Ingresá tu clave (ej. INICIAL2026)" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-sm font-semibold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-royal-500 mb-4">
+            <div class="flex gap-2">
+                <button onclick="activateLicense()" class="flex-1 bg-royal-600 hover:bg-royal-700 text-white font-semibold py-3 rounded-xl text-sm transition-colors">
+                    Activar ahora
+                </button>
+                <button onclick="closeModal('modal-license')" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Checkout Simulado -->
+    <div id="modal-checkout" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-display font-bold text-lg text-slate-900">Finalizar Compra</h3>
+                <button onclick="closeModal('modal-checkout')" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-5 flex justify-between items-center">
+                <div>
+                    <p id="checkout-plan-name" class="font-display font-bold text-slate-900 text-sm">Pack Profesional</p>
+                    <p class="text-xs text-slate-500">Pago único • Entrega inmediata</p>
+                </div>
+                <span id="checkout-plan-price" class="font-display font-extrabold text-xl text-emerald-600">$49.900</span>
+            </div>
+            <button onclick="simulatePaymentSuccess()" class="w-full bg-[#009ee3] hover:bg-[#008bc7] text-white font-bold py-3.5 rounded-xl text-sm transition-colors flex items-center justify-center gap-2 shadow mb-3">
+                <i class="fa-solid fa-handshake"></i> Pagar con Mercado Pago (Simular)
+            </button>
+            <button onclick="closeModal('modal-checkout')" class="w-full py-2.5 rounded-xl text-slate-500 hover:bg-slate-100 text-xs font-medium">
+                Volver
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 3: Membrete del Estudio para PDF -->
+    <div id="modal-studio" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-id-card text-royal-600"></i> Membrete para PDF A4
+                </h3>
+                <button onclick="closeModal('modal-studio')" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-3 mb-5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Matrículas</label>
+                    <input type="text" id="studio-matricula" value="M.P. 1204 CAS - M.M. 2450" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Teléfono / WhatsApp</label>
+                    <input type="text" id="studio-tel" value="(387) 000-0000" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Ciudad / Provincia</label>
+                    <input type="text" id="studio-city" value="Salta, Argentina" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+                </div>
+            </div>
+            <button onclick="saveStudioSettings()" class="w-full bg-royal-600 hover:bg-royal-700 text-white font-semibold py-3 rounded-xl text-sm">
+                Guardar membrete
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 4: Editar Precio Unitario de un Ítem -->
+    <div id="modal-edit-price" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-display font-bold text-base text-slate-900">Editar Precio Unitario</h3>
+                <button onclick="closeModal('modal-edit-price')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p id="edit-price-item-name" class="text-xs text-slate-600 mb-4 font-medium"></p>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nuevo Precio Unitario Base (ARS)</label>
+            <input type="number" id="edit-price-input" min="0" step="100" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-royal-500 mb-4">
+            <button onclick="saveEditedPrice()" class="w-full bg-royal-600 hover:bg-royal-700 text-white font-semibold py-2.5 rounded-xl text-sm">
+                Guardar precio
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal 5: Tabla Jornales UOCRA Vigentes (Dic 2026) -->
+    <div id="modal-uocra" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-display font-bold text-lg text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-table-list text-emerald-600"></i> Jornales UOCRA Vigentes
+                </h3>
+                <button onclick="closeModal('modal-uocra')" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">
+                Valores básicos oficiales por hora — <strong>Diciembre 2026 • Zona A (CCT 76/75)</strong>. Referencia rápida para actualizar tus presupuestos.
+            </p>
+            <div class="border border-slate-200 rounded-xl overflow-hidden mb-4">
+                <table class="w-full text-sm">
+                    <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                        <tr>
+                            <th class="py-2.5 px-4 text-left">Categoría</th>
+                            <th class="py-2.5 px-4 text-right">Valor Básico</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                        <tr>
+                            <td class="py-2.5 px-4 font-medium">Oficial Especializado</td>
+                            <td class="py-2.5 px-4 text-right font-bold text-slate-900">$ 7.985 / h</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 px-4 font-medium">Oficial</td>
+                            <td class="py-2.5 px-4 text-right font-bold text-slate-900">$ 6.831 / h</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 px-4 font-medium">Medio Oficial</td>
+                            <td class="py-2.5 px-4 text-right font-bold text-slate-900">$ 6.312 / h</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2.5 px-4 font-medium">Ayudante</td>
+                            <td class="py-2.5 px-4 text-right font-bold text-slate-900">$ 5.810 / h</td>
+                        </tr>
+                        <tr class="bg-slate-50/60">
+                            <td class="py-2.5 px-4 font-medium">Sereno</td>
+                            <td class="py-2.5 px-4 text-right font-bold text-slate-900">$ 1.055.478 / mes</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 mb-4 flex items-start gap-2">
+                <i class="fa-solid fa-bell mt-0.5 text-amber-600"></i>
+                <div>
+                    <strong>Próximos aumentos programados:</strong> +<strong>1,8%</strong> en enero de 2027 y +<strong>1,8%</strong> en febrero de 2027.
+                </div>
+            </div>
+            <button onclick="closeModal('modal-uocra')" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm transition-colors">
+                Cerrar
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        let currentPlan = 'demo'; // 'demo' | 'inicial' | 'pro' | 'estudio'
+        let isPro = false;
+        let regionMultiplier = 1.00;
+        let regionLabel = 'Salta / NOA';
+        let editingBudgetIndex = null;
+
+        function hasAccess(level) {
+            const rank = { demo: 0, inicial: 1, pro: 2, estudio: 3 };
+            return (rank[currentPlan] || 0) >= (rank[level] || 0);
+        }
+
+        // BASE DE DATOS COMPLETA: 83 ÍTEMS EN 17 SUB-RUBROS (UOCRA AGOSTO 2026 / CCT 76/75)
+        const catalogData = [
+            {
+                id: 'cimientos', name: 'CIMIENTOS', icon: 'fa-mountain', free: false,
+                items: [
+                    { num: 1, name: 'Excavación y relleno', unit: 'm3', price: 82797.88 }
+                ]
+            },
+            {
+                id: 'capa_aisladora', name: 'CAPA AISLADORA', icon: 'fa-shield-halved', free: false,
+                items: [
+                    { num: 2, name: 'Horizontal', unit: 'm2', price: 21448.59 },
+                    { num: 3, name: 'Vertical', unit: 'm2', price: 24625.32 }
+                ]
+            },
+            {
+                id: 'mamposteria', name: 'MAMPOSTERÍA', icon: 'fa-cubes', free: false,
+                items: [
+                    { num: 4, name: 'En submuración', unit: 'm3', price: 29544.38 }
+                ]
+            },
+            {
+                id: 'mamposteria_elevacion', name: 'MAMPOSTERÍA DE ELEVACIÓN', icon: 'fa-trowel-bricks', free: true,
+                items: [
+                    { num: 5, name: 'Ladrillos comunes 0,30 visto', unit: 'm3', price: 156178.21 },
+                    { num: 6, name: 'Ladrillos comunes 0,30', unit: 'm3', price: 95670.04 },
+                    { num: 7, name: 'Ladrillos comunes 0,20', unit: 'm2', price: 31159.04 },
+                    { num: 8, name: 'Ladrillos comunes 0,20 visto', unit: 'm2', price: 36814.07 },
+                    { num: 9, name: 'Ladrillos comunes 0,15', unit: 'm2', price: 21794.05 },
+                    { num: 10, name: 'Ladrillos comunes 0,15 visto', unit: 'm2', price: 31189.08 },
+                    { num: 11, name: 'Tabique de ladrillo común 0,10', unit: 'm2', price: 20329.60 },
+                    { num: 12, name: 'Tabique de durlock con bastidor', unit: 'm2', price: 22041.88 },
+                    { num: 13, name: 'Ladrillos huecos de 18 (18x18x33)', unit: 'm2', price: 20329.60 },
+                    { num: 14, name: 'Ladrillos huecos de 12 (12x18x33)', unit: 'm2', price: 31204.10 },
+                    { num: 15, name: 'Bloques huecos de 20x20x40', unit: 'm2', price: 31204.10 },
+                    { num: 16, name: 'Piedras del lugar', unit: 'm3', price: 188276.04 }
+                ]
+            },
+            {
+                id: 'revoques', name: 'REVOQUES', icon: 'fa-paint-roller', free: true,
+                items: [
+                    { num: 17, name: 'Jaharro a la cal (grueso) con azotado cementicio ext.', unit: 'm2', price: 13165.05 },
+                    { num: 18, name: 'Jaharro a la cal', unit: 'm2', price: 11445.25 },
+                    { num: 19, name: 'Fino medilado', unit: 'm2', price: 11445.25 },
+                    { num: 20, name: 'Alseado fino sobre ladrillo visto', unit: 'm2', price: 11422.72 },
+                    { num: 21, name: 'Super IGGAM peinado salpicre con molinete', unit: 'm2', price: 13165.05 },
+                    { num: 22, name: 'Colores claros', unit: 'm2', price: 11445.25 },
+                    { num: 23, name: 'Colores oscuros', unit: 'm2', price: 11445.25 }
+                ]
+            },
+            {
+                id: 'toma_juntas', name: 'TOMA DE JUNTAS', icon: 'fa-grip-lines', free: false,
+                items: [
+                    { num: 24, name: 'Para ladrillos comunes', unit: 'm2', price: 14892.35 }
+                ]
+            },
+            {
+                id: 'contrapiso', name: 'CONTRAPISO', icon: 'fa-layer-group', free: false,
+                items: [
+                    { num: 25, name: 'Hormigón simple de 0,10', unit: 'm2', price: 14419.22 },
+                    { num: 26, name: 'Alivianado de 0,10 con telgopor', unit: 'm2', price: 18527.19 }
+                ]
+            },
+            {
+                id: 'pisos', name: 'PISOS', icon: 'fa-border-all', free: false,
+                items: [
+                    { num: 27, name: 'Mosaico calcáreo común 20x20', unit: 'm2', price: 31211.61 },
+                    { num: 28, name: 'Granítico común sin pulir 30x30', unit: 'm2', price: 22447.42 },
+                    { num: 29, name: 'Granítico especial sin pulir 30x30', unit: 'm2', price: 22447.42 },
+                    { num: 30, name: 'Cerámico común STANEFF 10x20', unit: 'm2', price: 22447.42 },
+                    { num: 31, name: 'Cerámico esmaltado STANEFF 20x20', unit: 'm2', price: 22447.42 },
+                    { num: 32, name: 'Alisado cementicio colorado (incluye contrapiso)', unit: 'm2', price: 22447.42 },
+                    { num: 33, name: 'Granza lavada moldeada in situ (incluye contrapiso)', unit: 'm2', price: 31219.12 },
+                    { num: 34, name: 'Losetones de Hormigón premoldeado', unit: 'm2', price: 28102.46 },
+                    { num: 35, name: 'Parquet de lapacho 14mm. Pul.', unit: 'm2', price: 45420.55 },
+                    { num: 36, name: 'Entablonado tarugado de lapacho', unit: 'm2', price: 37114.47 },
+                    { num: 37, name: 'Vinílico de alto tráfico', unit: 'm2', price: 20352.13 },
+                    { num: 38, name: 'Alfombra lisa de pelo corto', unit: 'm2', price: 20352.13 }
+                ]
+            },
+            {
+                id: 'zocalos', name: 'ZÓCALOS', icon: 'fa-ruler-horizontal', free: false,
+                items: [
+                    { num: 39, name: 'Calcáreos', unit: 'm2', price: 10574.09 },
+                    { num: 40, name: 'Graníticos', unit: 'm2', price: 10574.09 },
+                    { num: 41, name: 'Cerámicos', unit: 'm2', price: 10574.09 },
+                    { num: 42, name: 'Cementicio 0,35 de alto', unit: 'm2', price: 23085.77 }
+                ]
+            },
+            {
+                id: 'revestimiento', name: 'REVESTIMIENTO CON PEGAMENTO', icon: 'fa-table-cells', free: false,
+                items: [
+                    { num: 43, name: 'Azulejos lisos de primera', unit: 'm2', price: 22342.28 },
+                    { num: 44, name: 'Azulejos decorados', unit: 'm2', price: 25361.31 },
+                    { num: 45, name: 'Cerámicos esmaltados', unit: 'm2', price: 23085.77 }
+                ]
+            },
+            {
+                id: 'cielorrasos', name: 'CIELORRASOS', icon: 'fa-bars-staggered', free: false,
+                items: [
+                    { num: 46, name: 'Yeso enlucido bajo losa', unit: 'm2', price: 20329.60 },
+                    { num: 47, name: 'A la cal enlucido bajo losa', unit: 'm2', price: 43287.70 },
+                    { num: 48, name: 'Yeso suspendido con aislamiento térmico', unit: 'm2', price: 22342.28 },
+                    { num: 49, name: 'Lineal de chapa con lana de vidrio', unit: 'm2', price: 35597.45 },
+                    { num: 50, name: 'Yeso placa', unit: 'm2', price: 11445.25 },
+                    { num: 51, name: 'Tipo durlock perfiles 35 mm', unit: 'm2', price: 18527.19 },
+                    { num: 52, name: 'Cielo fácil machim. c/ textura plástica', unit: 'm2', price: 18527.19 }
+                ]
+            },
+            {
+                id: 'hormigon_armado', name: 'HORMIGÓN ARMADO', icon: 'fa-cubes-stacked', free: false,
+                items: [
+                    { num: 53, name: 'Bases', unit: 'm3', price: 376904.97 },
+                    { num: 54, name: 'Columnas', unit: 'm3', price: 564752.91 },
+                    { num: 55, name: 'Vigas', unit: 'm3', price: 579021.93 },
+                    { num: 56, name: 'Losa llena', unit: 'm3', price: 478462.87 },
+                    { num: 57, name: 'Losa nervurada', unit: 'm3', price: 489878.09 },
+                    { num: 58, name: 'Encadenado 15x15', unit: 'ml', price: 18527.19 }
+                ]
+            },
+            {
+                id: 'techos', name: 'TECHOS', icon: 'fa-house-chimney', free: false,
+                items: [
+                    { num: 59, name: 'Acanalada autoportante perfil 13', unit: 'm2', price: 21305.90 },
+                    { num: 60, name: 'Acanalada recta (8 mm)', unit: 'm2', price: 25751.83 },
+                    { num: 61, name: 'Chapa zinc N° 24 s/correa metálica', unit: 'm2', price: 24182.23 },
+                    { num: 62, name: 'De vigueta pretensada hasta 4 m', unit: 'm2', price: 47328.09 },
+                    { num: 63, name: 'Panel autoportante galv. Au. Li cal 24', unit: 'm2', price: 17565.91 }
+                ]
+            },
+            {
+                id: 'aislaciones', name: 'AISLACIONES', icon: 'fa-droplet-slash', free: false,
+                items: [
+                    { num: 64, name: 'De velo de vidrio y mat asfalt.', unit: 'm2', price: 10574.09 },
+                    { num: 65, name: 'Membranas 4 mm con aluminio', unit: 'm2', price: 9740.48 }
+                ]
+            },
+            {
+                id: 'cubiertas', name: 'CUBIERTAS', icon: 'fa-umbrella', free: false,
+                items: [
+                    { num: 66, name: 'De tejas coloniales sobre losa', unit: 'm2', price: 36573.76 },
+                    { num: 67, name: 'De tejas francesas sobre losa', unit: 'm2', price: 22800.39 },
+                    { num: 68, name: 'De tejas fueguinas sobre losa', unit: 'm2', price: 24182.23 },
+                    { num: 69, name: 'Baldosa cerámica de 20x20', unit: 'm2', price: 24219.78 }
+                ]
+            },
+            {
+                id: 'carpinterias', name: 'CARPINTERÍAS', icon: 'fa-door-open', free: false,
+                items: [
+                    { num: 70, name: 'Puerta Placa 0,86x2,05', unit: 'un', price: 0 },
+                    { num: 71, name: 'Puerta tablero de acceso 0,90x2,05', unit: 'un', price: 0 },
+                    { num: 72, name: 'Puerta chapa 0,80x2,05', unit: 'un', price: 0 },
+                    { num: 73, name: 'Ventana con celosía cedro 1,20x1,00', unit: 'un', price: 0 },
+                    { num: 74, name: 'Ventana s/ celosía', unit: 'un', price: 0 }
+                ]
+            },
+            {
+                id: 'colocacion_carp', name: 'COLOCACIÓN DE CARPINTERÍAS', icon: 'fa-hammer', free: false,
+                items: [
+                    { num: 75, name: 'Hasta 2,00 m2', unit: 'm2', price: 59989.97 },
+                    { num: 76, name: 'Más de 2,00 m2', unit: 'm2', price: 30377.99 }
+                ]
+            },
+            {
+                id: 'vidrios', name: 'VIDRIOS', icon: 'fa-window-maximize', free: false,
+                items: [
+                    { num: 77, name: 'Doble 3mm', unit: 'm2', price: 9695.42 },
+                    { num: 78, name: 'Vítrea 4 mm', unit: 'm2', price: 10115.98 },
+                    { num: 79, name: 'Fantasía común 3 mm', unit: 'm2', price: 14036.21 },
+                    { num: 80, name: 'Martelé ámbar 4 mm', unit: 'm2', price: 23431.23 },
+                    { num: 81, name: 'Armado blanco', unit: 'm2', price: 23401.19 },
+                    { num: 82, name: 'Cristal gris/bronce 4 mm', unit: 'm2', price: 15568.25 },
+                    { num: 83, name: 'Cristal gris/bronce 6 mm', unit: 'm2', price: 23401.19 }
+                ]
+            }
+        ];
+
+        // Ítems precargados de ejemplo (de los rubros gratis)
+        let budgetItems = [
+            { num: 13, rubro: 'MAMPOSTERÍA DE ELEVACIÓN', name: 'Ladrillos huecos de 18 (18x18x33)', unit: 'm2', priceBase: 20329.60, qty: 24 },
+            { num: 17, rubro: 'REVOQUES', name: 'Jaharro a la cal (grueso) con azotado cementicio ext.', unit: 'm2', priceBase: 13165.05, qty: 48 }
+        ];
+
+        function formatARS(val) {
+            return '$ ' + Number(val || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const message = document.getElementById('toast-message');
+            message.textContent = msg;
+            icon.className = type === 'success' 
+                ? 'fa-solid fa-circle-check text-emerald-400 text-lg'
+                : 'fa-solid fa-lock text-amber-400 text-lg';
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3200);
+        }
+
+        function switchTab(tabName) {
+            if (tabName === 'calculadoras' && !hasAccess('pro')) {
+                showToast('Calculadoras Técnicas es exclusivo del Pack Profesional o Estudio (PRO2026).', 'lock');
+                openLicenseModal();
+                return;
+            }
+            if (tabName === 'vivienda' && !hasAccess('estudio')) {
+                showToast('Vivienda 22 Rubros (Mat + MO) es exclusivo del Plan Estudio (ESTUDIO2026).', 'lock');
+                openLicenseModal();
+                return;
+            }
+            ['presupuestador', 'vivienda', 'calculadoras', 'planes'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (el) el.classList.add('hidden');
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (btn) {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.add('tab-active');
+                activeBtn.classList.remove('text-slate-600');
+            }
+            if (tabName === 'calculadoras') {
+                calcUocraLabor();
+                calcHierro();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderCatalog() {
+            const container = document.getElementById('rubros-accordion');
+            const search = (document.getElementById('catalog-search').value || '').toLowerCase().trim();
+            container.innerHTML = '';
+
+            catalogData.forEach((rubro) => {
+                const filteredItems = rubro.items.filter(item =>
+                    item.name.toLowerCase().includes(search) ||
+                    String(item.num).includes(search) ||
+                    rubro.name.toLowerCase().includes(search)
+                );
+                if (search && filteredItems.length === 0) return;
+
+                const isUnlocked = isPro || rubro.free;
+                const openClass = (search || rubro.id === 'mamposteria_elevacion') ? '' : 'hidden';
+                const badge = isUnlocked
+                    ? `<span class="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">${rubro.free && !isPro ? 'GRATIS' : 'ACTIVO'}</span>`
+                    : `<span class="text-[9px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200 flex items-center gap-1"><i class="fa-solid fa-lock"></i> PRO</span>`;
+
+                let itemsHtml = '';
+                filteredItems.forEach(item => {
+                    const priceShown = item.price * regionMultiplier;
+                    const priceLabel = item.price === 0 ? 'A cargar ($0)' : formatARS(priceShown);
+                    itemsHtml += `
+                        <button onclick="addItemToBudget('${rubro.id}', ${item.num})" class="w-full text-left px-4 py-2.5 hover:bg-royal-50 transition-colors flex items-center justify-between gap-2 border-t border-slate-100 group">
+                            <div class="min-w-0">
+                                <p class="text-xs font-medium text-slate-800 group-hover:text-royal-700 truncate"><span class="text-slate-400 font-bold mr-1">#${item.num}</span>${item.name}</p>
+                                <p class="text-[11px] text-slate-500">${priceLabel} / ${item.unit}</p>
+                            </div>
+                            <span class="shrink-0 w-7 h-7 rounded-lg ${isUnlocked ? 'bg-slate-100 group-hover:bg-royal-600 group-hover:text-white text-slate-600' : 'bg-amber-50 text-amber-600'} flex items-center justify-center text-xs transition-colors">
+                                <i class="fa-solid ${isUnlocked ? 'fa-plus' : 'fa-lock'}"></i>
+                            </span>
+                        </button>
+                    `;
+                });
+
+                const block = document.createElement('div');
+                block.innerHTML = `
+                    <button onclick="document.getElementById('rubro-items-${rubro.id}').classList.toggle('hidden')" class="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition-colors text-left">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-7 h-7 rounded-lg shrink-0 ${isUnlocked ? 'bg-royal-50 text-royal-600' : 'bg-slate-100 text-slate-400'} flex items-center justify-center text-xs">
+                                <i class="fa-solid ${rubro.icon}"></i>
+                            </div>
+                            <span class="font-semibold text-xs text-slate-800 truncate">${rubro.name}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${badge}
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                        </div>
+                    </button>
+                    <div id="rubro-items-${rubro.id}" class="${openClass} bg-white">
+                        ${itemsHtml}
+                    </div>
+                `;
+                container.appendChild(block);
+            });
+        }
+
+        function addItemToBudget(rubroId, itemNum) {
+            const rubro = catalogData.find(r => r.id === rubroId);
+            if (!rubro) return;
+            if (!isPro && !rubro.free) {
+                showToast('Rubro exclusivo Pro. Probá la clave PRO2026 para desbloquear los 83 ítems.', 'lock');
+                openLicenseModal();
+                return;
+            }
+            const item = rubro.items.find(i => i.num === itemNum);
+            const existing = budgetItems.find(b => b.num === itemNum);
+            if (existing) {
+                existing.qty += 1;
+                showToast(`Cantidad actualizada: #${item.num} ${item.name}`);
+            } else {
+                budgetItems.push({
+                    num: item.num,
+                    rubro: rubro.name,
+                    name: item.name,
+                    unit: item.unit,
+                    priceBase: item.price,
+                    qty: 1
+                });
+                showToast(`Agregado: #${item.num} ${item.name}`);
+            }
+            renderBudget();
+        }
+
+        function renderBudget() {
+            const tbody = document.getElementById('budget-tbody');
+            const emptyState = document.getElementById('empty-state');
+            tbody.innerHTML = '';
+
+            if (budgetItems.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            let subtotalMO = 0;
+
+            budgetItems.forEach((b, index) => {
+                const unitPrice = b.priceBase * regionMultiplier;
+                const rowSub = unitPrice * b.qty;
+                subtotalMO += rowSub;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/70 transition-colors';
+                tr.innerHTML = `
+                    <td class="py-3 px-4">
+                        <p class="text-[9px] font-bold uppercase tracking-wider text-royal-600">${b.rubro}</p>
+                        <p class="font-medium text-slate-800 text-xs sm:text-sm"><span class="text-slate-400 font-semibold mr-1">#${b.num}</span>${b.name}</p>
+                    </td>
+                    <td class="py-3 px-2 text-center">
+                        <input type="number" min="0" step="0.5" value="${b.qty}" onchange="updateQty(${index}, this.value)" class="w-16 text-center font-semibold text-xs sm:text-sm border border-slate-300 rounded-lg py-1 px-1 bg-white focus:ring-2 focus:ring-royal-500 focus:outline-none print:border-none">
+                    </td>
+                    <td class="py-3 px-2 text-center text-xs text-slate-500 font-medium">${b.unit}</td>
+                    <td class="py-3 px-2 text-right text-xs text-slate-700 whitespace-nowrap">${formatARS(unitPrice)}</td>
+                    <td class="py-3 px-4 text-right font-bold text-slate-900 text-xs sm:text-sm whitespace-nowrap">${formatARS(rowSub)}</td>
+                    <td class="py-3 px-2 text-center no-print whitespace-nowrap">
+                        <button onclick="openEditPrice(${index})" title="Editar precio unitario" class="text-slate-400 hover:text-royal-600 transition-colors p-1">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                        <button onclick="removeBudgetItem(${index})" title="Eliminar ítem" class="text-slate-400 hover:text-rose-600 transition-colors p-1">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Recargos
+            const ggPct = parseFloat(document.getElementById('input-gg').value) || 0;
+            const benPct = parseFloat(document.getElementById('input-ben').value) || 0;
+            const ivaPct = parseFloat(document.getElementById('input-iva').value) || 0;
+
+            const ggVal = subtotalMO * (ggPct / 100);
+            const benVal = (subtotalMO + ggVal) * (benPct / 100);
+            const baseIva = subtotalMO + ggVal + benVal;
+            const ivaVal = baseIva * (ivaPct / 100);
+            const totalFinal = baseIva + ivaVal;
+            const totalRecargos = ggVal + benVal + ivaVal;
+
+            document.getElementById('card-subtotal-mo').textContent = formatARS(subtotalMO);
+            document.getElementById('card-recargos').textContent = formatARS(totalRecargos);
+            document.getElementById('card-total-final').textContent = formatARS(totalFinal);
+
+            document.getElementById('lbl-gg').textContent = ggPct;
+            document.getElementById('lbl-ben').textContent = benPct;
+            document.getElementById('lbl-iva').textContent = ivaPct;
+            document.getElementById('sum-sub-mo').textContent = formatARS(subtotalMO);
+            document.getElementById('sum-gg').textContent = formatARS(ggVal);
+            document.getElementById('sum-ben').textContent = formatARS(benVal);
+            document.getElementById('sum-iva').textContent = formatARS(ivaVal);
+            document.getElementById('sum-total').textContent = formatARS(totalFinal);
+        }
+
+        function updateQty(index, val) {
+            const num = parseFloat(val);
+            if (!isNaN(num) && num >= 0) {
+                budgetItems[index].qty = num;
+                renderBudget();
+            }
+        }
+
+        function removeBudgetItem(index) {
+            budgetItems.splice(index, 1);
+            renderBudget();
+        }
+
+        function clearBudget() {
+            budgetItems = [];
+            renderBudget();
+            showToast('Presupuesto limpiado.');
+        }
+
+        function openEditPrice(index) {
+            editingBudgetIndex = index;
+            const b = budgetItems[index];
+            document.getElementById('edit-price-item-name').textContent = `#${b.num} ${b.name} (${b.unit})`;
+            document.getElementById('edit-price-input').value = b.priceBase;
+            document.getElementById('modal-edit-price').classList.remove('hidden');
+            document.getElementById('modal-edit-price').classList.add('flex');
+        }
+
+        function saveEditedPrice() {
+            const val = parseFloat(document.getElementById('edit-price-input').value);
+            if (editingBudgetIndex !== null && !isNaN(val) && val >= 0) {
+                budgetItems[editingBudgetIndex].priceBase = val;
+                closeModal('modal-edit-price');
+                renderBudget();
+                showToast('Precio unitario actualizado.');
+            }
+        }
+
+        // Región y Multiplicador
+        function onRegionChange(val) {
+            if (!hasAccess('pro') && val !== '1.00') {
+                document.getElementById('region-select').value = '1.00';
+                showToast('El multiplicador regional es exclusivo del Pack Profesional o Estudio.', 'lock');
+                openLicenseModal();
+                return;
+            }
+            const customWrap = document.getElementById('custom-mult-wrap');
+            if (val === 'custom') {
+                customWrap.classList.remove('hidden');
+                regionLabel = 'Personalizado';
+                applyCustomMult();
+            } else {
+                customWrap.classList.add('hidden');
+                regionMultiplier = parseFloat(val);
+                const sel = document.getElementById('region-select');
+                regionLabel = sel.options[sel.selectedIndex].text.split(' (')[0];
+                syncPrintHeader();
+                renderCatalog();
+                renderBudget();
+                showToast(`Zona ajustada: ${regionLabel} (x${regionMultiplier.toFixed(2)})`);
+            }
+        }
+
+        function applyCustomMult() {
+            const v = parseFloat(document.getElementById('custom-mult-val').value);
+            if (!isNaN(v) && v > 0) {
+                regionMultiplier = v;
+                syncPrintHeader();
+                renderCatalog();
+                renderBudget();
+            }
+        }
+
+        // Modelos Llave en Mano
+        function loadTemplate(type) {
+            if (!isPro) {
+                showToast('Los Modelos Llave en Mano requieren Licencia Pro (PRO2026).', 'lock');
+                openLicenseModal();
+                return;
+            }
+            const findByNum = (num) => {
+                for (const r of catalogData) {
+                    const it = r.items.find(i => i.num === num);
+                    if (it) return { num: it.num, rubro: r.name, name: it.name, unit: it.unit, priceBase: it.price };
+                }
+                return null;
+            };
+
+            if (type === 'bano') {
+                budgetItems = [
+                    { ...findByNum(14), qty: 12 },
+                    { ...findByNum(17), qty: 18 },
+                    { ...findByNum(25), qty: 4 },
+                    { ...findByNum(45), qty: 18 },
+                    { ...findByNum(51), qty: 4 }
+                ];
+                document.getElementById('input-project').value = 'Refacción de Baño 4 m²';
+                showToast('Modelo "Refacción de Baño 4 m²" cargado.');
+            } else if (type === 'cocina') {
+                budgetItems = [
+                    { ...findByNum(14), qty: 14 },
+                    { ...findByNum(18), qty: 22 },
+                    { ...findByNum(43), qty: 16 },
+                    { ...findByNum(25), qty: 6 },
+                    { ...findByNum(31), qty: 6 },
+                    { ...findByNum(41), qty: 10 },
+                    { ...findByNum(75), qty: 2 }
+                ];
+                document.getElementById('input-project').value = 'Refacción de Cocina 6 m²';
+                showToast('Modelo "Refacción de Cocina 6 m²" cargado.');
+            } else if (type === 'vivienda80') {
+                budgetItems = [
+                    { ...findByNum(1), qty: 28 },
+                    { ...findByNum(2), qty: 16 },
+                    { ...findByNum(53), qty: 6 },
+                    { ...findByNum(54), qty: 4 },
+                    { ...findByNum(55), qty: 5 },
+                    { ...findByNum(13), qty: 110 },
+                    { ...findByNum(17), qty: 110 },
+                    { ...findByNum(18), qty: 110 },
+                    { ...findByNum(25), qty: 80 },
+                    { ...findByNum(31), qty: 80 },
+                    { ...findByNum(61), qty: 85 },
+                    { ...findByNum(65), qty: 85 },
+                    { ...findByNum(75), qty: 6 }
+                ];
+                document.getElementById('input-project').value = 'Vivienda Unifamiliar 80 m²';
+                showToast('Modelo "Vivienda Unifamiliar 80 m²" cargado.');
+            }
+            syncPrintHeader();
+            renderBudget();
+            switchTab('presupuestador');
+        }
+
+        // Modales y Licencia
+        function openLicenseModal() {
+            document.getElementById('modal-license').classList.remove('hidden');
+            document.getElementById('modal-license').classList.add('flex');
+        }
+        function openStudioModal() {
+            if (!hasAccess('pro')) {
+                showToast('La Marca Blanca PDF (tu estudio y matrículas) requiere Pack Profesional o Estudio.', 'lock');
+                openLicenseModal();
+                return;
+            }
+            document.getElementById('modal-studio').classList.remove('hidden');
+            document.getElementById('modal-studio').classList.add('flex');
+        }
+        function openUocraModal() {
+            document.getElementById('modal-uocra').classList.remove('hidden');
+            document.getElementById('modal-uocra').classList.add('flex');
+        }
+        function openCheckout(name, price) {
+            document.getElementById('checkout-plan-name').textContent = name;
+            document.getElementById('checkout-plan-price').textContent = price;
+            document.getElementById('modal-checkout').classList.remove('hidden');
+            document.getElementById('modal-checkout').classList.add('flex');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+        }
+
+        function activateLicense() {
+            const code = document.getElementById('license-input').value.trim().toUpperCase();
+            if (code === 'INICIAL2026') {
+                currentPlan = 'inicial';
+                isPro = true;
+                closeModal('modal-license');
+                updateProUI();
+                showToast('Pack Inicial activado: 83 ítems de Mano de Obra y PDF A4 sin marca de agua.');
+                switchTab('presupuestador');
+            } else if (code === 'PRO2026') {
+                currentPlan = 'pro';
+                isPro = true;
+                closeModal('modal-license');
+                updateProUI();
+                showToast('Pack Profesional activado: 83 ítems, Marca Blanca, Regiones y Calculadoras.');
+                switchTab('presupuestador');
+            } else if (code === 'ESTUDIO2026') {
+                currentPlan = 'estudio';
+                isPro = true;
+                closeModal('modal-license');
+                updateProUI();
+                showToast('Plan Estudio activado: 100% de la app desbloqueada.');
+                switchTab('presupuestador');
+            } else {
+                showToast('Clave inválida. Probá con INICIAL2026, PRO2026 o ESTUDIO2026.', 'lock');
+            }
+        }
+
+        function simulatePaymentSuccess() {
+            const planName = (document.getElementById('checkout-plan-name').textContent || '').toLowerCase();
+            if (planName.includes('inicial')) currentPlan = 'inicial';
+            else if (planName.includes('estudio')) currentPlan = 'estudio';
+            else currentPlan = 'pro';
+            isPro = true;
+            closeModal('modal-checkout');
+            updateProUI();
+            showToast(`Pago simulado exitoso. ¡Bienvenido a ${document.getElementById('checkout-plan-name').textContent}!`);
+            switchTab('presupuestador');
+        }
+
+        function updateProUI() {
+            const labels = {
+                inicial: { badge: 'Pack Inicial', btn: 'Plan Inicial', notice: 'Pack Inicial Activo: 83 ítems de Mano de Obra + GG/Ben/IVA + PDF A4 limpio.' },
+                pro: { badge: 'Pack Pro', btn: 'Pro Activo', notice: 'Pack Profesional Activo: 83 ítems, Marca Blanca PDF, Regiones y Calculadoras Técnicas.' },
+                estudio: { badge: 'Plan Estudio', btn: 'Estudio Activo', notice: 'Plan Estudio Activo: Todo desbloqueado (incluye Vivienda 22 Rubros Mat + MO).' }
+            };
+            const cfg = labels[currentPlan] || labels.pro;
+            const badge = document.getElementById('license-badge');
+            badge.textContent = cfg.badge;
+            badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+            if (currentPlan === 'estudio') {
+                document.getElementById('btn-have-key').classList.add('hidden');
+            }
+            document.getElementById('btn-upgrade-pro').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-300"></i> <span>${cfg.btn}</span>`;
+            document.getElementById('demo-notice-text').innerHTML = `<span class="text-emerald-700 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i> ${cfg.notice}</span>`;
+            document.getElementById('print-watermark').style.display = 'none';
+            if (hasAccess('pro')) {
+                document.getElementById('region-pro-tag').classList.add('hidden');
+            } else {
+                document.getElementById('region-pro-tag').classList.remove('hidden');
+            }
+            renderCatalog();
+        }
+
+        function syncPrintHeader() {
+            const studio = document.getElementById('input-studio')?.value || 'studio gm. — arquitectura + integral';
+            const client = document.getElementById('input-client')?.value || 'A definir';
+            const project = document.getElementById('input-project')?.value || 'Vivienda / Refacción General';
+            const address = document.getElementById('input-address')?.value || 'A definir';
+            const mat = document.getElementById('studio-matricula')?.value || 'M.P. 1204 CAS - M.M. 2450';
+            const tel = document.getElementById('studio-tel')?.value || '(387) 000-0000';
+            const city = document.getElementById('studio-city')?.value || 'Salta, Argentina';
+
+            const setText = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            };
+
+            setText('print-studio-title', studio);
+            setText('print-studio-sub', `${mat} • Tel: ${tel} • ${city}`);
+            setText('print-client', client);
+            setText('print-project', project);
+            setText('print-address', address);
+            setText('print-region', `Zona: ${regionLabel} (x${regionMultiplier.toFixed(2)})`);
+            setText('print-date', 'Fecha: ' + new Date().toLocaleDateString('es-AR'));
+            setText('nav-studio-name', studio.split('—')[0].split('|')[0].trim());
+            setText('nav-studio-sub', `arquitectura + integral • ${mat}`);
+        }
+
+        function saveStudioSettings() {
+            syncPrintHeader();
+            closeModal('modal-studio');
+            showToast('Datos del membrete actualizados.');
+        }
+
+        function exportPDF() {
+            syncPrintHeader();
+            window.print();
+        }
+
+        // ============================================================
+        // MÓDULO 2: VIVIENDA 22 RUBROS / 79 ÍTEMS (CAS MODELO 3 - NOV 2026)
+        // ============================================================
+        const BASE_M2 = 220.92; // Divisor matemático interno para escalado proporcional
+        let vivOpenRubros = new Set([1]);
+
+        const VIVIENDA_22_RUBROS = [
+            { cod: 1, nombre: 'TRABAJOS PRELIMINARES', items: [
+                { cod: '1.1', desc: 'Replanteo', ud: 'm2', cant: 220.92, mat: 12018.83, mo: 3458.43 },
+                { cod: '1.2', desc: 'Instalacion del Obrador', ud: 'gl', cant: 1, mat: 397986.96, mo: 321474.32 },
+                { cod: '1.3', desc: 'Cartel de Obra', ud: 'gl', cant: 1, mat: 37488.76, mo: 5600.02 },
+                { cod: '1.4', desc: 'Limpieza preliminar y periodica de obra', ud: 'gl', cant: 1, mat: 168181.78, mo: 358401.43 }
+            ]},
+            { cod: 2, nombre: 'MOVIMIENTOS DE SUELO', items: [
+                { cod: '2.1', desc: 'Nivelacion, relleno y compactado del terreno', ud: 'm3', cant: 62.57, mat: 30521.88, mo: 24137.75 },
+                { cod: '2.2', desc: 'Excavacion para bases y cimientos', ud: 'm3', cant: 21.6, mat: 0, mo: 36569.8 },
+                { cod: '2.3', desc: 'Excavacion para vigas de fundacion y encadeandos inferiores', ud: 'm3', cant: 8.21, mat: 0, mo: 53858.63 }
+            ]},
+            { cod: 3, nombre: 'HORMIGON ARMADO', items: [
+                { cod: '3.1', desc: 'Hormigon pobre bajo fundaciones', ud: 'm3', cant: 0.95, mat: 84847.4, mo: 39457.94 },
+                { cod: '3.2', desc: 'Hormigon armado para bases', ud: 'm3', cant: 8.93, mat: 497201.27, mo: 243514.65 },
+                { cod: '3.3', desc: 'Hormigon armado para vigas de fundacion', ud: 'm3', cant: 6.84, mat: 794642.51, mo: 379952.08 },
+                { cod: '3.4', desc: 'Hormigon armado para columnas resistentes', ud: 'm3', cant: 4.16, mat: 753755.34, mo: 455369.52 },
+                { cod: '3.5', desc: 'Hormigon armado para encadenados horizontales y verticales', ud: 'm3', cant: 1.17, mat: 708548.75, mo: 527312.7 },
+                { cod: '3.6', desc: 'Hormigon armado para vigas resistentes', ud: 'm3', cant: 10.64, mat: 892054.96, mo: 631417.27 },
+                { cod: '3.7', desc: 'Hormigon armado para losa maciza', ud: 'm3', cant: 0.24, mat: 548684.32, mo: 457989.22 },
+                { cod: '3.8', desc: 'Hormigon armado para losa alivianada c/lad.12,5cm viguetas A1', ud: 'm2', cant: 87.08, mat: 90490.25, mo: 67640.92 },
+                { cod: '3.9', desc: 'Hormigon armado para escaleras', ud: 'm3', cant: 1.87, mat: 687825.13, mo: 773133.43 }
+            ]},
+            { cod: 4, nombre: 'MAMPOSTERIAS Y AISLACIONES', items: [
+                { cod: '4.1', desc: 'Mamposteria de ladrillo ceramico hueco de 8x18x30', ud: 'm2', cant: 9.75, mat: 15173.24, mo: 13697.84 },
+                { cod: '4.2', desc: 'Mamposteria de ladrillo ceramico hueco de 12x18x31', ud: 'm2', cant: 67.72, mat: 22883.86, mo: 16399.43 },
+                { cod: '4.3', desc: 'Mamposteria de ladrillo ceramico hueco de 18x18x32', ud: 'm2', cant: 403.45, mat: 24670.66, mo: 19415.95 },
+                { cod: '4.4', desc: 'Mamposteria de ladrillo común e=0,15', ud: 'm3', cant: 1.34, mat: 217783.38, mo: 187938.56 },
+                { cod: '4.5', desc: 'Mamposteria de ladrillo tipo adobon e=0,20', ud: 'm2', cant: 49.25, mat: 26563.29, mo: 20746.37 },
+                { cod: '4.6', desc: 'Capa aisladora horizontal (film de polietileno 200 mic. bajo contrapiso)', ud: 'm2', cant: 173.27, mat: 678.33, mo: 1587.69 },
+                { cod: '4.7', desc: 'Capa aisladora horizontal y vertical tipo cajon', ud: 'm2', cant: 69.81, mat: 10626.45, mo: 10965.76 }
+            ]},
+            { cod: 5, nombre: 'REVOQUES', items: [
+                { cod: '5.1', desc: 'Revoque completo terminado a la cal para exteriores', ud: 'm2', cant: 415.91, mat: 3915.5, mo: 29370.92 },
+                { cod: '5.2', desc: 'Revoque completo terminado a la cal para interiores', ud: 'm2', cant: 395.55, mat: 2611.4, mo: 15574.67 },
+                { cod: '5.3', desc: 'Revoque bajo revestimiento', ud: 'm2', cant: 56.38, mat: 3269.3, mo: 13501.01 }
+            ]},
+            { cod: 6, nombre: 'CONTRAPISOS', items: [
+                { cod: '6.1', desc: 'Carpeta niveladora e=3cm', ud: 'm2', cant: 87.08, mat: 7322.6, mo: 11261 },
+                { cod: '6.2', desc: 'Contrapiso sobre terreno natural de H° simple e=10cm', ud: 'm2', cant: 107.31, mat: 10643.04, mo: 8430.51 },
+                { cod: '6.3', desc: 'Contrapiso sobre terreno natural de H° simple e=12cm', ud: 'm2', cant: 26.12, mat: 13884.63, mo: 9668.61 },
+                { cod: '6.4', desc: 'Contrapiso sobre terreno natural de H° armado e=12cm con malla Q92', ud: 'm2', cant: 39.84, mat: 20565.31, mo: 12184.18 },
+                { cod: '6.5', desc: 'Contrapiso H° simple e=8cm', ud: 'm2', cant: 35.31, mat: 11989.93, mo: 11261 }
+            ]},
+            { cod: 7, nombre: 'PISOS, ZOCALOS Y ANTEPECHOS', items: [
+                { cod: '7.1', desc: 'Piso ceramico esmaltado', ud: 'm2', cant: 109.88, mat: 13725.78, mo: 20072.97 },
+                { cod: '7.2', desc: 'Piso porcelanato', ud: 'm2', cant: 85.84, mat: 47571.48, mo: 26638.84 },
+                { cod: '7.3', desc: 'Zocalo ceramico 10cm', ud: 'm', cant: 10.99, mat: 2274.58, mo: 3095.25 },
+                { cod: '7.4', desc: 'Zocalo porcelanato 10cm', ud: 'm', cant: 8.53, mat: 5639.97, mo: 3095.25 },
+                { cod: '7.5', desc: 'Antepecho Cerámico', ud: 'm2', cant: 5.11, mat: 18520.7, mo: 15965.02 }
+            ]},
+            { cod: 8, nombre: 'REVESTIMIENTOS', items: [
+                { cod: '8.1', desc: 'Revestimiento ceramico esmaltado', ud: 'm2', cant: 32.75, mat: 18509.2, mo: 27020.3 },
+                { cod: '8.2', desc: 'Revestimiento porcelanato', ud: 'm2', cant: 11.29, mat: 47571.48, mo: 26638.84 },
+                { cod: '8.3', desc: 'Guardacanto de aluminio', ud: 'm', cant: 32.85, mat: 9205.11, mo: 5070.5 },
+                { cod: '8.4', desc: 'Revestimiento piedra laja', ud: 'm2', cant: 25.16, mat: 39626.89, mo: 29345.14 },
+                { cod: '8.5', desc: 'Revestimiento tejuela refractaria', ud: 'm2', cant: 4.35, mat: 2666.93, mo: 28219.04 }
+            ]},
+            { cod: 9, nombre: 'MARMOLERIA Y GRANITO', items: [
+                { cod: '9.1', desc: 'Mesada de Granito Natural tipo Negro Brasil e=2cm', ud: 'm2', cant: 2.34, mat: 781106.17, mo: 36552.53 },
+                { cod: '9.2', desc: 'Mesada de Granito Natural tipo Galala e=2cm', ud: 'm2', cant: 1.1, mat: 865748.77, mo: 36552.53 },
+                { cod: '9.3', desc: 'Mesada de Granito Natural tipo Gris Mara e=2cm', ud: 'm2', cant: 2.16, mat: 471804.34, mo: 36552.53 }
+            ]},
+            { cod: 10, nombre: 'CIELORRASOS', items: [
+                { cod: '10.1', desc: 'Cielorraso aplicado bajo losa', ud: 'm2', cant: 87.08, mat: 7100.29, mo: 17938.87 },
+                { cod: '10.2', desc: 'Cielorraso suspendido de placas de yeso 9mm', ud: 'm2', cant: 134.87, mat: 22738.09, mo: 21341.04 }
+            ]},
+            { cod: 11, nombre: 'CARPINTERIA', items: [
+                { cod: '11.1', desc: 'Carpinteria de aluminio linea ROTONDA 640 DVH y puertas placa', ud: 'gl', cant: 1, mat: 42138615.67, mo: 341156.98 }
+            ]},
+            { cod: 12, nombre: 'MUEBLES DE COCINA Y ASADOR, PLACARDS, VANITORYS Y VESTIDORES', items: [
+                { cod: '12.1', desc: 'Muebles y despensa de cocina, muebles de asador, vanitorys y vestidores', ud: 'gl', cant: 1, mat: 17036560.37, mo: 54370.87 }
+            ]},
+            { cod: 13, nombre: 'INSTALACION ELECTRICA', items: [
+                { cod: '13.1', desc: 'Cajas y accesorios', ud: 'gl', cant: 1, mat: 241906, mo: 1022251.84 },
+                { cod: '13.2', desc: 'Caños y accesorios', ud: 'gl', cant: 1, mat: 786144.5, mo: 1538673.01 },
+                { cod: '13.3', desc: 'Llaves y tomacorrientes', ud: 'gl', cant: 1, mat: 405353.23, mo: 1595003.57 },
+                { cod: '13.4', desc: 'Cableado', ud: 'gl', cant: 1, mat: 4326331.12, mo: 1721391.44 },
+                { cod: '13.5', desc: 'Tableros generales y seccionales, disyuntor y comando', ud: 'gl', cant: 1, mat: 4819745.42, mo: 466186.13 },
+                { cod: '13.6', desc: 'Puesta a tierra', ud: 'gl', cant: 1, mat: 121544.09, mo: 101409.96 },
+                { cod: '13.7', desc: 'Colocacion de artefactos de iluminacion', ud: 'gl', cant: 1, mat: 200161.67, mo: 785692.19 }
+            ]},
+            { cod: 14, nombre: 'INSTALACION SANITARIA Y PLUVIALES', items: [
+                { cod: '14.1', desc: 'Base Sanitaria', ud: 'gl', cant: 1, mat: 1078202.22, mo: 2710043.14 },
+                { cod: '14.2', desc: 'Desagues pluviales', ud: 'gl', cant: 1, mat: 527983.83, mo: 35568.4 },
+                { cod: '14.3', desc: 'Distribucion de agua caliente y fria', ud: 'gl', cant: 1, mat: 3520633.59, mo: 2028199.12 },
+                { cod: '14.4', desc: 'Griferia', ud: 'gl', cant: 1, mat: 5927502.58, mo: 826416.23 },
+                { cod: '14.5', desc: 'Artefactos sanitarios y accesorios', ud: 'gl', cant: 1, mat: 8188065.62, mo: 497208.45 }
+            ]},
+            { cod: 15, nombre: 'INSTALACION DE GAS', items: [
+                { cod: '15.1', desc: 'Cañerias de distribucion, llaves y accesorios', ud: 'gl', cant: 1, mat: 1069748.09, mo: 477386.18 },
+                { cod: '15.2', desc: 'Gabinete regulador, ventilacion y accesorios', ud: 'gl', cant: 1, mat: 305129.91, mo: 244293.11 }
+            ]},
+            { cod: 16, nombre: 'CALEFACCION', items: [
+                { cod: '16.1', desc: 'Instalacion de caños de calefaccion', ud: 'gl', cant: 1, mat: 1109739.74, mo: 1620591.03 },
+                { cod: '16.2', desc: 'Caldera', ud: 'gl', cant: 1, mat: 4659642.35, mo: 405639.82 },
+                { cod: '16.3', desc: 'Radiadores', ud: 'gl', cant: 1, mat: 4235453.01, mo: 773133.43 },
+                { cod: '16.4', desc: 'Accesorios varios', ud: 'gl', cant: 1, mat: 380905.33, mo: 176483.29 },
+                { cod: '16.5', desc: 'Prueba y ajuste de instalacion y puesta a punto', ud: 'gl', cant: 1, mat: 0, mo: 150146.67 }
+            ]},
+            { cod: 17, nombre: 'CUBIERTA DE TECHOS', items: [
+                { cod: '17.1', desc: 'Cubierta de chapa trapezoidal T101 Nº25 s/est. met. c/lana de vid.', ud: 'm2', cant: 134.79, mat: 145712.39, mo: 52778.64 },
+                { cod: '17.2', desc: 'Cubierta de policarbonato sobre estructura metalica y madera', ud: 'gl', cant: 1, mat: 61663.26, mo: 42138.6 }
+            ]},
+            { cod: 18, nombre: 'ZINGUERIA', items: [
+                { cod: '18.1', desc: 'Zinguería en general', ud: 'gl', cant: 1, mat: 2919637.07, mo: 517640.27 }
+            ]},
+            { cod: 19, nombre: 'REJAS y BARANDAS', items: [
+                { cod: '19.1', desc: 'Rejas en general', ud: 'gl', cant: 1, mat: 1832913.1, mo: 131738.95 },
+                { cod: '19.2', desc: 'Barandas en general', ud: 'gl', cant: 1, mat: 685084.33, mo: 131738.95 }
+            ]},
+            { cod: 20, nombre: 'ESPEJOS', items: [
+                { cod: '20.1', desc: 'Espejo cristal 4mm', ud: 'm2', cant: 2.8, mat: 111870.32, mo: 89600.36 }
+            ]},
+            { cod: 21, nombre: 'PINTURA', items: [
+                { cod: '21.1', desc: 'Pintura al latex en exteriores', ud: 'm2', cant: 415.91, mat: 5903.03, mo: 5993.68 },
+                { cod: '21.2', desc: 'Pintura al latex en interiores', ud: 'm2', cant: 395.55, mat: 5903.03, mo: 5394.31 },
+                { cod: '21.3', desc: 'Pintura al latex en cielorrasos', ud: 'm2', cant: 221.95, mat: 8262.84, mo: 6534 },
+                { cod: '21.4', desc: 'Esmalte sintetico', ud: 'm2', cant: 8, mat: 9943.47, mo: 10723.47 },
+                { cod: '21.5', desc: 'Impregnante en carpinteria de madera', ud: 'm2', cant: 17.43, mat: 6927.68, mo: 10572.11 }
+            ]},
+            { cod: 22, nombre: 'LIMPIEZA FINAL DE OBRA', items: [
+                { cod: '22.1', desc: 'Limpieza final de obra', ud: 'gl', cant: 1, mat: 84090.89, mo: 179200.72 }
+            ]}
+        ];
+
+        // Copia editable para mantener los valores reales al escalar
+        let vivState = JSON.parse(JSON.stringify(VIVIENDA_22_RUBROS));
+
+        function scaleVivToSurface(targetSurf) {
+            const safeSurf = parseFloat(targetSurf);
+            if (isNaN(safeSurf) || safeSurf <= 0) return;
+            const ratio = safeSurf / BASE_M2;
+            VIVIENDA_22_RUBROS.forEach((origRubro, rIdx) => {
+                origRubro.items.forEach((origItem, iIdx) => {
+                    vivState[rIdx].items[iIdx].cant = Number((origItem.cant * ratio).toFixed(2));
+                });
+            });
+        }
+
+        function updateVivSurfaceButtons(activeSurf) {
+            document.querySelectorAll('.viv-surf-btn').forEach(btn => {
+                const btnVal = parseFloat(btn.getAttribute('data-surf'));
+                if (btnVal === Number(activeSurf)) {
+                    btn.className = 'viv-surf-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-royal-600 text-white shadow-sm transition-colors';
+                } else {
+                    btn.className = 'viv-surf-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-royal-600 hover:text-white text-slate-700 transition-colors';
+                }
+            });
+        }
+
+        function onVivSurfaceInput(val) {
+            const newSurf = parseFloat(val);
+            if (!isNaN(newSurf) && newSurf > 0) {
+                scaleVivToSurface(newSurf);
+                updateVivSurfaceButtons(newSurf);
+                renderVivienda();
+            }
+        }
+
+        function setVivSurface(val) {
+            const newSurf = parseFloat(val) || 100;
+            const input = document.getElementById('viv-surface');
+            if (input) input.value = newSurf;
+            scaleVivToSurface(newSurf);
+            updateVivSurfaceButtons(newSurf);
+            renderVivienda();
+        }
+
+        function toggleVivRubro(cod) {
+            if (vivOpenRubros.has(cod)) vivOpenRubros.delete(cod);
+            else vivOpenRubros.add(cod);
+            renderVivienda();
+        }
+
+        function expandAllViv() {
+            VIVIENDA_22_RUBROS.forEach(r => vivOpenRubros.add(r.cod));
+            renderVivienda();
+        }
+
+        function collapseAllViv() {
+            vivOpenRubros.clear();
+            renderVivienda();
+        }
+
+        function updateVivItem(rIdx, iIdx, field, val) {
+            const num = parseFloat(val);
+            if (!isNaN(num) && num >= 0) {
+                vivState[rIdx].items[iIdx][field] = num;
+                renderVivienda();
+            }
+        }
+
+        function renderVivienda() {
+            const targetSurf = parseFloat(document.getElementById('viv-surface').value) || BASE_M2;
+            const search = (document.getElementById('viv-search')?.value || '').toLowerCase().trim();
+            const container = document.getElementById('viv-accordion');
+            container.innerHTML = '';
+
+            let totalMat = 0;
+            let totalMO = 0;
+
+            vivState.forEach(r => {
+                r.items.forEach(it => {
+                    totalMat += it.cant * it.mat;
+                    totalMO += it.cant * it.mo;
+                });
+            });
+
+            const sub1 = totalMat + totalMO;
+
+            vivState.forEach((r, rIdx) => {
+                const matchingItems = r.items.filter(it =>
+                    !search ||
+                    it.desc.toLowerCase().includes(search) ||
+                    it.cod.toLowerCase().includes(search) ||
+                    r.nombre.toLowerCase().includes(search)
+                );
+                if (search && matchingItems.length === 0) return;
+
+                let rubMat = 0;
+                let rubMO = 0;
+                r.items.forEach(it => {
+                    rubMat += it.cant * it.mat;
+                    rubMO += it.cant * it.mo;
+                });
+                const rubTotal = rubMat + rubMO;
+                const rubPct = sub1 > 0 ? (rubTotal / sub1) * 100 : 0;
+                const isOpen = search ? true : vivOpenRubros.has(r.cod);
+
+                let rowsHtml = '';
+                matchingItems.forEach(it => {
+                    const origIdx = r.items.indexOf(it);
+                    const pu = it.mat + it.mo;
+                    const imp = it.cant * pu;
+                    rowsHtml += `
+                        <tr class="hover:bg-slate-50/70 border-t border-slate-100 text-[11px] sm:text-xs">
+                            <td class="py-2 px-3 font-semibold text-slate-400 whitespace-nowrap">${it.cod}</td>
+                            <td class="py-2 px-2 font-medium text-slate-800">${it.desc}</td>
+                            <td class="py-2 px-1 text-center text-slate-500">${it.ud}</td>
+                            <td class="py-1.5 px-1 text-center">
+                                <input type="number" min="0" step="0.01" value="${it.cant}" onchange="updateVivItem(${rIdx}, ${origIdx}, 'cant', this.value)" class="w-16 text-center font-semibold border border-slate-200 rounded px-1 py-1 bg-white focus:ring-2 focus:ring-royal-500 print:border-none">
+                            </td>
+                            <td class="py-1.5 px-1 text-right">
+                                <input type="number" min="0" step="100" value="${it.mat}" onchange="updateVivItem(${rIdx}, ${origIdx}, 'mat', this.value)" class="w-24 text-right font-medium text-royal-700 border border-slate-200 rounded px-1.5 py-1 bg-royal-50/30 focus:ring-2 focus:ring-royal-500 print:border-none">
+                            </td>
+                            <td class="py-1.5 px-1 text-right">
+                                <input type="number" min="0" step="100" value="${it.mo}" onchange="updateVivItem(${rIdx}, ${origIdx}, 'mo', this.value)" class="w-24 text-right font-medium text-emerald-700 border border-slate-200 rounded px-1.5 py-1 bg-emerald-50/30 focus:ring-2 focus:ring-emerald-500 print:border-none">
+                            </td>
+                            <td class="py-2 px-2 text-right text-slate-600 whitespace-nowrap">${formatARS(pu)}</td>
+                            <td class="py-2 px-3 text-right font-bold text-slate-900 whitespace-nowrap">${formatARS(imp)}</td>
+                        </tr>
+                    `;
+                });
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-shadow-none';
+                card.innerHTML = `
+                    <button onclick="toggleVivRubro(${r.cod})" class="w-full px-4 py-3.5 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50 transition-colors text-left">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-7 h-7 rounded-lg bg-royal-600 text-white font-display font-bold text-xs flex items-center justify-center shrink-0">${r.cod}</span>
+                            <div class="min-w-0">
+                                <h4 class="font-display font-bold text-xs sm:text-sm text-slate-900 truncate">${r.nombre}</h4>
+                                <p class="text-[10px] text-slate-500">${r.items.length} ítem(s) • <span class="text-royal-600 font-semibold">Mat: ${formatARS(rubMat)}</span> • <span class="text-emerald-600 font-semibold">MO: ${formatARS(rubMO)}</span></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0 ml-auto">
+                            <div class="text-right">
+                                <p class="font-display font-bold text-xs sm:text-sm text-slate-900">${formatARS(rubTotal)}</p>
+                                <p class="text-[10px] font-semibold text-slate-500">${rubPct.toFixed(2)}% del total</p>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}"></i>
+                        </div>
+                    </button>
+                    <div class="${isOpen ? '' : 'hidden'} border-t border-slate-200 overflow-x-auto bg-white">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-[9px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                    <th class="py-2 px-3 w-12">Cód.</th>
+                                    <th class="py-2 px-2">Descripción</th>
+                                    <th class="py-2 px-1 text-center w-10">Un.</th>
+                                    <th class="py-2 px-1 text-center w-20">Cant.</th>
+                                    <th class="py-2 px-1 text-right w-28 text-royal-700">Mat ($/un.)</th>
+                                    <th class="py-2 px-1 text-right w-28 text-emerald-700">MO ($/un.)</th>
+                                    <th class="py-2 px-2 text-right w-24">P. Unit.</th>
+                                    <th class="py-2 px-3 text-right w-28">Importe</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            const ggPct = parseFloat(document.getElementById('viv-gg').value) || 0;
+            const benPct = parseFloat(document.getElementById('viv-ben').value) || 0;
+            const ivaPct = parseFloat(document.getElementById('viv-iva').value) || 0;
+            const honPct = parseFloat(document.getElementById('viv-hon').value) || 0;
+
+            const ggVal = sub1 * (ggPct / 100);
+            const benVal = (sub1 + ggVal) * (benPct / 100);
+            const sub2 = sub1 + ggVal + benVal;
+            const ivaVal = sub2 * (ivaPct / 100);
+            const sub3 = sub2 + ivaVal;
+            const honVal = sub3 * (honPct / 100);
+            const total = sub3 + honVal;
+            const precioM2 = targetSurf > 0 ? total / targetSurf : 0;
+
+            const pctMat = sub1 > 0 ? (totalMat / sub1) * 100 : 0;
+            const pctMO = sub1 > 0 ? (totalMO / sub1) * 100 : 0;
+
+            document.getElementById('viv-lbl-gg').textContent = ggPct;
+            document.getElementById('viv-lbl-ben').textContent = benPct;
+            document.getElementById('viv-lbl-iva').textContent = ivaPct;
+            document.getElementById('viv-lbl-hon').textContent = honPct.toFixed(2);
+
+            document.getElementById('viv-sub1').textContent = formatARS(sub1);
+            document.getElementById('viv-val-gg').textContent = formatARS(ggVal);
+            document.getElementById('viv-val-ben').textContent = formatARS(benVal);
+            document.getElementById('viv-sub2').textContent = formatARS(sub2);
+            document.getElementById('viv-val-iva').textContent = formatARS(ivaVal);
+            document.getElementById('viv-sub3').textContent = formatARS(sub3);
+            document.getElementById('viv-val-hon').textContent = formatARS(honVal);
+            document.getElementById('viv-total').textContent = formatARS(total);
+            const vivTotalPrint = document.getElementById('viv-total-print');
+            if (vivTotalPrint) vivTotalPrint.textContent = formatARS(total);
+            document.getElementById('viv-precio-m2').textContent = formatARS(precioM2);
+
+            // Actualizar barra de incidencia en vivo
+            document.getElementById('viv-bar-mat').style.width = `${pctMat.toFixed(2)}%`;
+            document.getElementById('viv-bar-mat').textContent = `${pctMat.toFixed(2)}% Mat`;
+            document.getElementById('viv-bar-mo').style.width = `${pctMO.toFixed(2)}%`;
+            document.getElementById('viv-bar-mo').textContent = `${pctMO.toFixed(2)}% MO`;
+            document.getElementById('viv-pct-mat-lbl').textContent = pctMat.toFixed(2);
+            document.getElementById('viv-pct-mo-lbl').textContent = pctMO.toFixed(2);
+
+            document.getElementById('viv-inc-total-m2').textContent = formatARS(precioM2) + ' / m²';
+            document.getElementById('viv-mat-m2').textContent = formatARS(precioM2 * (pctMat / 100)) + ' / m²';
+            document.getElementById('viv-mo-m2').textContent = formatARS(precioM2 * (pctMO / 100)) + ' / m²';
+
+            document.getElementById('viv-print-sup').textContent = `Superficie: ${targetSurf.toLocaleString('es-AR')} m²`;
+            document.getElementById('viv-print-date').textContent = 'Fecha: ' + new Date().toLocaleDateString('es-AR');
+        }
+
+        function exportViviendaPDF() {
+            syncPrintHeader();
+            const studio = document.getElementById('input-studio')?.value || 'studio gm. — arquitectura + integral';
+            const client = document.getElementById('input-client')?.value || 'A definir';
+            const project = document.getElementById('input-project')?.value || 'Vivienda / Refacción General';
+            const address = document.getElementById('input-address')?.value || 'A definir';
+            const mat = document.getElementById('studio-matricula')?.value || 'M.P. 1204 CAS - M.M. 2450';
+            const tel = document.getElementById('studio-tel')?.value || '(387) 000-0000';
+            const city = document.getElementById('studio-city')?.value || 'Salta, Argentina';
+            const setText = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            };
+            setText('viv-print-studio', studio);
+            setText('viv-print-sub', `${mat} • Tel: ${tel} • ${city}`);
+            setText('viv-print-client', client);
+            setText('viv-print-project', project);
+            setText('viv-print-address', address);
+            window.print();
+        }
+
+        // ============================================================
+        // MÓDULO 3: CALCULADORAS TÉCNICAS (UOCRA NOV 2026 & HIERRO)
+        // ============================================================
+        const uocraCats = [
+            { name: 'Oficial Especializado', basic: 7828 },
+            { name: 'Oficial', basic: 6697 },
+            { name: 'Medio Oficial', basic: 6188 },
+            { name: 'Ayudante', basic: 5696 }
+        ];
+
+        function calcUocraLabor() {
+            const pres = (parseFloat(document.getElementById('uocra-p-pres')?.value) || 0) / 100;
+            const cont = (parseFloat(document.getElementById('uocra-p-cont')?.value) || 0) / 100;
+            const art = (parseFloat(document.getElementById('uocra-p-art')?.value) || 0) / 100;
+            const vest = (parseFloat(document.getElementById('uocra-p-vest')?.value) || 0) / 100;
+            const sac = (parseFloat(document.getElementById('uocra-p-sac')?.value) || 0) / 100;
+
+            const tbody = document.getElementById('uocra-labor-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            uocraCats.forEach((c, idx) => {
+                const presVal = c.basic * pres;
+                const subtotal = c.basic + presVal;
+                const extras = subtotal * (cont + art + vest + sac);
+                const total = subtotal + extras;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/70 transition-colors';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-semibold text-slate-800">${c.name}</td>
+                    <td class="py-2.5 px-3 text-right">
+                        <input type="number" value="${c.basic}" step="10" oninput="uocraCats[${idx}].basic = parseFloat(this.value)||0; calcUocraLabor();" class="w-24 text-right font-semibold border border-slate-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-royal-500">
+                    </td>
+                    <td class="py-3 px-3 text-right text-slate-600">${formatARS(presVal)}</td>
+                    <td class="py-3 px-3 text-right font-semibold text-slate-800">${formatARS(subtotal)}</td>
+                    <td class="py-3 px-3 text-right text-slate-600">${formatARS(extras)}</td>
+                    <td class="py-3 px-4 text-right font-display font-bold text-royal-700">${formatARS(total)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        const hierroData = [
+            { diam: 'Ø 6 mm', weightMl: 0.22, priceBar: 4855.40 },
+            { diam: 'Ø 8 mm', weightMl: 0.40, priceBar: 8253.30 },
+            { diam: 'Ø 10 mm', weightMl: 0.62, priceBar: 12857.90 },
+            { diam: 'Ø 12 mm', weightMl: 0.89, priceBar: 18504.20 },
+            { diam: 'Ø 16 mm', weightMl: 1.58, priceBar: 32564.40 }
+        ];
+
+        function calcHierro() {
+            const tbody = document.getElementById('hierro-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            let sumPriceKg = 0;
+
+            hierroData.forEach((h, idx) => {
+                const priceMl = h.priceBar / 12;
+                const priceKg = priceMl / h.weightMl;
+                sumPriceKg += priceKg;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/70 transition-colors';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-slate-800">${h.diam}</td>
+                    <td class="py-3 px-3 text-center text-slate-600">${h.weightMl.toFixed(2)} kg/ml</td>
+                    <td class="py-2.5 px-3 text-right">
+                        <input type="number" value="${h.priceBar}" step="100" oninput="hierroData[${idx}].priceBar = parseFloat(this.value)||0; calcHierro();" class="w-28 text-right font-semibold border border-slate-200 rounded-lg px-2 py-1 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </td>
+                    <td class="py-3 px-3 text-right text-slate-600">${formatARS(priceMl)}</td>
+                    <td class="py-3 px-4 text-right font-bold text-emerald-700">${formatARS(priceKg)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const avgKg = sumPriceKg / hierroData.length;
+            const avgEl = document.getElementById('hierro-promedio-kg');
+            if (avgEl) avgEl.textContent = formatARS(avgKg);
+        }
+
+        function initApp() {
+            syncPrintHeader();
+            renderCatalog();
+            renderBudget();
+            setVivSurface(100);
+            calcUocraLabor();
+            calcHierro();
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+        window.onload = initApp;
+    </script>
+</body>
+</html>
